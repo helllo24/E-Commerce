@@ -9,6 +9,7 @@ import {
 } from "react-router-dom";
 import "./App.css";
 import Admin from "./Admin.jsx";
+import { readHomepageCMS, DEFAULT_HOMEPAGE_CMS } from "./HomepageCMS.jsx";
 
 const products = [
   { id: 1, name: "The Everyday Blazer", category: "Women", type: "Clothing", price: 2490, oldPrice: 3290, tag: "BESTSELLER", color: "Sand", sizes: ["XS", "S", "M", "L", "XL"], image: "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=900&q=85", description: "A timeless tailored layer designed to move effortlessly from workdays to weekends." },
@@ -27,18 +28,19 @@ const products = [
 
 const money = (n) => `₹${Number(n).toLocaleString("en-IN")}`;
 
-function Header({ cartCount, wishCount }) {
+function Header({ cartCount, wishCount, homepageCms }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
+  const announcement = homepageCms?.published ? homepageCms.announcement : DEFAULT_HOMEPAGE_CMS.announcement;
   const submitSearch = (e) => {
     e.preventDefault();
     navigate(`/collections?search=${encodeURIComponent(query)}`);
     setSearchOpen(false); setMobileOpen(false);
   };
   return <>
-    <div className="announcement"><span>NEW SEASON, NEW YOU</span><b> EXTRA 10% OFF ON YOUR FIRST ORDER · USE AUREL10</b><span>FREE SHIPPING ABOVE ₹1,999</span></div>
+    {announcement?.enabled && <div className="announcement"><span>{announcement.leftText}</span><b>{announcement.message}</b><span>{announcement.rightText}</span></div>}
     <header className="site-header">
       <button className="icon-btn mobile-menu" aria-label="Open menu" onClick={() => setMobileOpen(!mobileOpen)}>{mobileOpen ? <X /> : <Menu />}</button>
       <Link to="/" className="brand">AUREL<span>®</span><small>EVERYDAY, ELEVATED.</small></Link>
@@ -91,24 +93,57 @@ function SectionHeading({ eyebrow, title, link, to="/collections" }) {
   return <div className="section-heading"><div><span className="eyebrow">{eyebrow}</span><h2>{title}</h2></div><Link to={to} className="text-link">{link || "VIEW ALL"} <ArrowRight size={16}/></Link></div>;
 }
 
-function Home({ products, wishlist, toggleWish, quickAdd }) {
+function Home({ products, wishlist, toggleWish, quickAdd, homepageCms }) {
+  const cms = homepageCms?.published ? homepageCms : DEFAULT_HOMEPAGE_CMS;
+
+  const sectionContent = {
+    categories: (
+      <section className="category-section page-width">
+        <SectionHeading eyebrow="FIND YOUR FIT" title="Shop by category" link="EXPLORE ALL" to="/collections" />
+        <div className="category-grid">
+          <Link to="/women" className="category-tile"><img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1000&q=85" alt="Women's collection"/><span>01 / THE WOMEN'S EDIT</span><h3>For her</h3><b>SHOP WOMEN <ArrowRight/></b></Link>
+          <Link to="/men" className="category-tile"><img src="https://images.unsplash.com/photo-1516826957135-700dedea698c?auto=format&fit=crop&w=1000&q=85" alt="Men's collection"/><span>02 / THE MEN'S EDIT</span><h3>For him</h3><b>SHOP MEN <ArrowRight/></b></Link>
+          <Link to="/new-arrivals" className="category-tile"><img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1000&q=85" alt="New arrivals"/><span>03 / JUST LANDED</span><h3>Fresh finds</h3><b>NEW ARRIVALS <ArrowRight/></b></Link>
+        </div>
+      </section>
+    ),
+    newArrivals: (
+      <section className="product-section page-width">
+        <SectionHeading eyebrow="THE LATEST & THE LOVELY" title="New arrivals" link="SHOP NEW IN" to="/new-arrivals" />
+        <div className="product-grid">{products.slice(0, 4).map(p => <ProductCard key={p.id} product={p} wished={wishlist.includes(p.id)} onWish={toggleWish} onAdd={quickAdd} />)}</div>
+      </section>
+    ),
+    promo: cms.promo?.enabled !== false ? (
+      <section className="promo-banner">
+        <img src={cms.promo.image} alt="AUREL style edit" />
+        <div className="promo-copy"><span>{cms.promo.eyebrow}</span><h2>{cms.promo.title}<br/><em>{cms.promo.titleEmphasis}</em></h2><p>{cms.promo.subtitle}</p><Link to={cms.promo.buttonLink || "/collections"} className="btn btn-dark">{cms.promo.buttonText} <ArrowRight size={16}/></Link></div>
+      </section>
+    ) : null,
+    bestsellers: (
+      <section className="product-section page-width">
+        <SectionHeading eyebrow="YOUR NEW GO-TO'S" title="The AUREL bestsellers" link="SHOP BESTSELLERS" to="/collections" />
+        <div className="product-grid">{products.slice(4, 8).map(p => <ProductCard key={p.id} product={p} wished={wishlist.includes(p.id)} onWish={toggleWish} onAdd={quickAdd} />)}</div>
+      </section>
+    ),
+    sale: (
+      <section className="sale-band"><div><span>THE AUREL SALE</span><h2>A little more style.<br/>A little less spend.</h2><p>Discover selected pieces at special prices.</p></div><Link to="/sale" className="btn btn-light">SHOP THE SALE <ArrowRight size={16}/></Link></section>
+    ),
+    newsletter: (
+      <section className="newsletter page-width"><div><span className="eyebrow">THE AUREL LETTER</span><h2>Good things, straight to your inbox.</h2><p>Be the first to know about new drops, exclusive offers and more.</p></div><Newsletter/></section>
+    ),
+  };
+
   return <main>
-    <section className="hero">
-      <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=2200&q=90" alt="AUREL latest fashion collection"/>
-      <div className="hero-shade"></div><div className="hero-copy"><span>THE AUREL EDIT · 2026</span><h1>Style that<br/><em>feels like you.</em></h1><p>Everyday essentials. Thoughtfully selected.</p><div className="hero-buttons"><Link to="/women" className="btn btn-light">SHOP WOMEN <ArrowRight size={16}/></Link><Link to="/men" className="btn btn-outline-light">SHOP MEN</Link></div></div>
+    {cms.hero?.enabled !== false && <section className="hero">
+      <img src={cms.hero.image || DEFAULT_HOMEPAGE_CMS.hero.image} alt="AUREL latest fashion collection" />
+      <div className="hero-shade"></div>
+      <div className="hero-copy"><span>{cms.hero.eyebrow}</span><h1>{cms.hero.title}<br/><em>{cms.hero.titleEmphasis}</em></h1><p>{cms.hero.subtitle}</p>
+        <div className="hero-buttons"><Link to={cms.hero.primaryLink || "/women"} className="btn btn-light">{cms.hero.primaryText} <ArrowRight size={16}/></Link><Link to={cms.hero.secondaryLink || "/men"} className="btn btn-outline-light">{cms.hero.secondaryText}</Link></div>
+      </div>
       <div className="hero-counter">01 <span>/</span> 03</div>
-    </section>
+    </section>}
     <div className="benefit-strip"><span><Truck/> FREE SHIPPING ABOVE ₹1,999</span><span><RefreshCw/> EASY 7-DAY RETURNS</span><span><ShieldCheck/> SECURE CHECKOUT</span><span><Star/> MADE FOR EVERYDAY</span></div>
-    <section className="category-section page-width"><SectionHeading eyebrow="FIND YOUR FIT" title="Shop by category" link="EXPLORE ALL" to="/collections"/><div className="category-grid">
-      <Link to="/women" className="category-tile"><img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1000&q=85" alt="Women's collection"/><span>01 / THE WOMEN'S EDIT</span><h3>For her</h3><b>SHOP WOMEN <ArrowRight/></b></Link>
-      <Link to="/men" className="category-tile"><img src="https://images.unsplash.com/photo-1516826957135-700dedea698c?auto=format&fit=crop&w=1000&q=85" alt="Men's collection"/><span>02 / THE MEN'S EDIT</span><h3>For him</h3><b>SHOP MEN <ArrowRight/></b></Link>
-      <Link to="/new-arrivals" className="category-tile"><img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1000&q=85" alt="New arrivals"/><span>03 / JUST LANDED</span><h3>Fresh finds</h3><b>NEW ARRIVALS <ArrowRight/></b></Link>
-    </div></section>
-    <section className="product-section page-width"><SectionHeading eyebrow="THE LATEST & THE LOVELY" title="New arrivals" link="SHOP NEW IN" to="/new-arrivals"/><div className="product-grid">{products.slice(0,4).map(p=><ProductCard key={p.id} product={p} wished={wishlist.includes(p.id)} onWish={toggleWish} onAdd={quickAdd}/>)}</div></section>
-    <section className="promo-banner"><img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=2000&q=85" alt="AUREL style edit"/><div className="promo-copy"><span>THE WARDROBE REFRESH</span><h2>Good style.<br/><em>Better days.</em></h2><p>Pieces you will reach for, season after season.</p><Link to="/collections" className="btn btn-dark">EXPLORE THE COLLECTION <ArrowRight size={16}/></Link></div></section>
-    <section className="product-section page-width"><SectionHeading eyebrow="YOUR NEW GO-TO'S" title="The AUREL bestsellers" link="SHOP BESTSELLERS" to="/collections"/><div className="product-grid">{products.slice(4,8).map(p=><ProductCard key={p.id} product={p} wished={wishlist.includes(p.id)} onWish={toggleWish} onAdd={quickAdd}/>)}</div></section>
-    <section className="sale-band"><div><span>THE AUREL SALE</span><h2>A little more style.<br/>A little less spend.</h2><p>Discover selected pieces at special prices.</p></div><Link to="/sale" className="btn btn-light">SHOP THE SALE <ArrowRight size={16}/></Link></section>
-    <section className="newsletter page-width"><div><span className="eyebrow">THE AUREL LETTER</span><h2>Good things, straight to your inbox.</h2><p>Be the first to know about new drops, exclusive offers and more.</p></div><Newsletter/></section>
+    {(Array.isArray(cms.sections) ? cms.sections : DEFAULT_HOMEPAGE_CMS.sections).filter(section => section.enabled).map(section => <div key={section.id}>{sectionContent[section.id] || null}</div>)}
   </main>;
 }
 
@@ -175,6 +210,7 @@ const readLocal=(key,fallback)=>{try{const value=localStorage.getItem(key);retur
 function InfoPage({ title }) { return <main className="page-width info-page"><span className="eyebrow">AUREL CUSTOMER CARE</span><h1>{title}</h1><p>We're here to make your AUREL experience simple and enjoyable. More information will be available here soon.</p><Link to="/collections" className="btn btn-dark">CONTINUE SHOPPING</Link></main>; }
 
 function StoreApp() {
+  const [homepageCms, setHomepageCms] = useState(() => readHomepageCMS());
   const [cart,setCart]=useState(()=>readLocal("aurel_cart_v1",[]));
   const [wishlist,setWishlist]=useState(()=>readLocal("aurel_wishlist_v1",[]));
   const [productsState,setProductsState]=useState(()=>{
@@ -182,6 +218,17 @@ function StoreApp() {
     return admin?admin.filter(p=>p.status!=="Draft").map(p=>({...p,color:p.color||"As shown",sizes:p.sizes||["S","M","L","XL"],description:p.description||"A considered AUREL wardrobe essential."})):products;
   });
   const [toast,setToast]=useState("");
+  useEffect(() => {
+    const syncHomepage = () => setHomepageCms(readHomepageCMS());
+    window.addEventListener("aurel-homepage-updated", syncHomepage);
+    window.addEventListener("storage", syncHomepage);
+    window.addEventListener("focus", syncHomepage);
+    return () => {
+      window.removeEventListener("aurel-homepage-updated", syncHomepage);
+      window.removeEventListener("storage", syncHomepage);
+      window.removeEventListener("focus", syncHomepage);
+    };
+  }, []);
   useEffect(()=>{localStorage.setItem("aurel_cart_v1",JSON.stringify(cart));},[cart]);
   useEffect(()=>{localStorage.setItem("aurel_wishlist_v1",JSON.stringify(wishlist));},[wishlist]);
   useEffect(()=>{const sync=()=>{const admin=readLocal("aurel_admin_products_v1",null);if(admin)setProductsState(admin.filter(p=>p.status!=="Draft").map(p=>({...p,color:p.color||"As shown",sizes:p.sizes||["S","M","L","XL"],description:p.description||"A considered AUREL wardrobe essential."})));};window.addEventListener("aurel-products-updated",sync);window.addEventListener("storage",sync);return()=>{window.removeEventListener("aurel-products-updated",sync);window.removeEventListener("storage",sync);};},[]);
@@ -191,8 +238,8 @@ function StoreApp() {
   const quickAdd=(product)=>addToCart(product,product.sizes?.[0]||"M",1);
   const placeOrder=(customer,totals)=>{const orders=readLocal("aurel_demo_orders_v1",[]);const order={id:`AU${Date.now().toString().slice(-8)}`,createdAt:new Date().toISOString(),customer,payment:customer.payment,items:cart.map(({id,name,price,image,size,qty})=>({id,name,price,image,size,qty})),...totals};localStorage.setItem("aurel_demo_orders_v1",JSON.stringify([order,...orders]));setCart([]);return order;};
   const cartCount=cart.reduce((s,x)=>s+x.qty,0);
-  return <BrowserRouter><Header cartCount={cartCount} wishCount={wishlist.length}/><Routes>
-    <Route path="/" element={<Home products={productsState} wishlist={wishlist} toggleWish={toggleWish} quickAdd={quickAdd}/>}/>
+  return <BrowserRouter><Header cartCount={cartCount} wishCount={wishlist.length} homepageCms={homepageCms}/><Routes>
+    <Route path="/" element={<Home products={productsState} wishlist={wishlist} toggleWish={toggleWish} quickAdd={quickAdd} homepageCms={homepageCms}/>}/>
     <Route path="/women" element={<ListingPage products={productsState} wishlist={wishlist} toggleWish={toggleWish} quickAdd={quickAdd}/>}/>
     <Route path="/men" element={<ListingPage products={productsState} wishlist={wishlist} toggleWish={toggleWish} quickAdd={quickAdd}/>}/>
     <Route path="/collections" element={<ListingPage products={productsState} wishlist={wishlist} toggleWish={toggleWish} quickAdd={quickAdd}/>}/>
