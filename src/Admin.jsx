@@ -27,9 +27,11 @@ import {
   TrendingUp,
   Eye,
   RefreshCw,
+  PanelsTopLeft,
 } from "lucide-react";
 
 import "./Admin.css";
+import HomepageCMS from "./HomepageCMS.jsx";
 
 const STORAGE_KEY = "aurel_admin_products_v1";
 const ORDER_KEY = "aurel_demo_orders_v1";
@@ -614,6 +616,12 @@ function AdminShell({ children, onLogout }) {
       label: "Settings",
       icon: Settings,
     },
+
+    {
+  to: "/admin/homepage",
+  label: "Homepage CMS",
+  icon: PanelsTopLeft,
+},
   ];
 
   return (
@@ -2818,6 +2826,11 @@ export default function Admin() {
           path="settings"
           element={<SettingsPage />}
         />
+
+        <Route
+  path="homepage"
+  element={<HomepageCMS />}
+/>
       </Routes>
     </AdminShell>
   );
