@@ -36,6 +36,41 @@ export const DEFAULT_HOMEPAGE_CMS = {
     buttonText: "EXPLORE THE COLLECTION",
     buttonLink: "/collections",
   },
+  typography: {
+    headingFont: "Playfair Display",
+    headingSize: 64,
+    headingWeight: "500",
+    headingColor: "#ffffff",
+    subtitleFont: "DM Sans",
+    subtitleSize: 15,
+    subtitleColor: "#ffffff",
+    alignment: "left",
+    letterSpacing: 0,
+  },
+  appearance: {
+    heroBackgroundColor: "#c8c2b7",
+    heroOverlayColor: "#12110f",
+    heroOverlayOpacity: 52,
+    heroEyebrowColor: "#ffffff",
+    primaryButtonBackground: "#ffffff",
+    primaryButtonText: "#24231f",
+    primaryButtonBorder: "#ffffff",
+    secondaryButtonBackground: "#ffffff",
+    secondaryButtonText: "#ffffff",
+    secondaryButtonBorder: "#ffffff",
+    announcementBackground: "#24231f",
+    announcementText: "#ffffff",
+    announcementAccent: "#e6d6c5",
+    promoBackground: "#c5beb2",
+    promoOverlayColor: "#f6f3ec",
+    promoOverlayOpacity: 82,
+    promoEyebrowColor: "#24231f",
+    promoHeadingColor: "#24231f",
+    promoSubtitleColor: "#57534c",
+    promoButtonBackground: "#24231f",
+    promoButtonText: "#ffffff",
+    promoButtonBorder: "#24231f",
+  },
   sections: [
     { id: "categories", label: "Shop by category", enabled: true },
     { id: "newArrivals", label: "New arrivals", enabled: true },
@@ -59,6 +94,8 @@ export function readHomepageCMS() {
       announcement: { ...DEFAULT_HOMEPAGE_CMS.announcement, ...parsed.announcement },
       hero: { ...DEFAULT_HOMEPAGE_CMS.hero, ...parsed.hero },
       promo: { ...DEFAULT_HOMEPAGE_CMS.promo, ...parsed.promo },
+      typography: { ...DEFAULT_HOMEPAGE_CMS.typography, ...parsed.typography },
+      appearance: { ...DEFAULT_HOMEPAGE_CMS.appearance, ...parsed.appearance },
       sections: Array.isArray(parsed.sections) ? parsed.sections : DEFAULT_HOMEPAGE_CMS.sections,
     };
   } catch {
@@ -111,6 +148,18 @@ function TextField({ label, value, onChange, wide = false, multiline = false, pl
   );
 }
 
+function TypographySelect({ label, value, onChange, options }) {
+  return <div className="cms-field"><label>{label}</label><select value={value} onChange={(e) => onChange(e.target.value)}>{options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></div>;
+}
+
+function TypographyRange({ label, value, onChange, min, max, suffix = "px" }) {
+  return <div className="cms-field cms-typography-range"><label>{label}: <b>{value}{suffix}</b></label><input type="range" min={min} max={max} value={value} onChange={(e) => onChange(Number(e.target.value))} /></div>;
+}
+
+function TypographyColor({ label, value, onChange }) {
+  return <div className="cms-field"><label>{label}</label><div className="cms-color-control"><input type="color" value={value} onChange={(e) => onChange(e.target.value)} /><span>{value}</span></div></div>;
+}
+
 export default function HomepageCMS() {
   const [cms, setCms] = useState(() => readHomepageCMS());
   const [savedMessage, setSavedMessage] = useState("");
@@ -121,6 +170,16 @@ export default function HomepageCMS() {
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
   }, []);
+
+  const updateTypography = (key, value) => {
+    setCms((old) => ({ ...old, typography: { ...DEFAULT_HOMEPAGE_CMS.typography, ...old.typography, [key]: value } }));
+    setSavedMessage("");
+  };
+
+  const updateAppearance = (key, value) => {
+    setCms((old) => ({ ...old, appearance: { ...DEFAULT_HOMEPAGE_CMS.appearance, ...old.appearance, [key]: value } }));
+    setSavedMessage("");
+  };
 
   const updateGroup = (group, key, value) => {
     setCms((old) => ({ ...old, [group]: { ...old[group], [key]: value } }));
@@ -173,6 +232,8 @@ export default function HomepageCMS() {
     ["announcement", "Announcement bar"],
     ["promo", "Promotional banner"],
     ["sections", "Homepage sections"],
+    ["typography", "Typography settings"],
+    ["appearance", "Banner & color settings"],
   ];
 
   return (
@@ -251,6 +312,84 @@ export default function HomepageCMS() {
               <TextField label="Button text" value={cms.promo.buttonText} onChange={(v) => updateGroup("promo", "buttonText", v)} />
               <TextField label="Button link" value={cms.promo.buttonLink} onChange={(v) => updateGroup("promo", "buttonLink", v)} />
             </div>
+          </>}
+
+          {activeTab === "appearance" && <>
+            <div className="cms-section-title"><span>06 / VISUAL DESIGN</span><h2>Banner & colour settings</h2><p>Control banner overlays, backgrounds, announcement colors and button colors. These settings are applied to the customer-facing storefront.</p></div>
+            <div className="cms-appearance-group">
+              <h3>Hero banner</h3>
+              <div className="cms-fields">
+                <TypographyColor label="Hero background color" value={cms.appearance?.heroBackgroundColor || "#c8c2b7"} onChange={(v) => updateAppearance("heroBackgroundColor", v)} />
+                <TypographyColor label="Image overlay color" value={cms.appearance?.heroOverlayColor || "#12110f"} onChange={(v) => updateAppearance("heroOverlayColor", v)} />
+                <TypographyRange label="Image overlay opacity" value={cms.appearance?.heroOverlayOpacity ?? 52} min={0} max={100} suffix="%" onChange={(v) => updateAppearance("heroOverlayOpacity", v)} />
+                <TypographyColor label="Hero eyebrow text color" value={cms.appearance?.heroEyebrowColor || "#ffffff"} onChange={(v) => updateAppearance("heroEyebrowColor", v)} />
+                <TypographyColor label="Primary button background" value={cms.appearance?.primaryButtonBackground || "#ffffff"} onChange={(v) => updateAppearance("primaryButtonBackground", v)} />
+                <TypographyColor label="Primary button text" value={cms.appearance?.primaryButtonText || "#24231f"} onChange={(v) => updateAppearance("primaryButtonText", v)} />
+                <TypographyColor label="Primary button border" value={cms.appearance?.primaryButtonBorder || "#ffffff"} onChange={(v) => updateAppearance("primaryButtonBorder", v)} />
+                <TypographyColor label="Secondary button background" value={cms.appearance?.secondaryButtonBackground || "#ffffff"} onChange={(v) => updateAppearance("secondaryButtonBackground", v)} />
+                <TypographyColor label="Secondary button text" value={cms.appearance?.secondaryButtonText || "#ffffff"} onChange={(v) => updateAppearance("secondaryButtonText", v)} />
+                <TypographyColor label="Secondary button border" value={cms.appearance?.secondaryButtonBorder || "#ffffff"} onChange={(v) => updateAppearance("secondaryButtonBorder", v)} />
+              </div>
+            </div>
+            <div className="cms-appearance-group">
+              <h3>Announcement bar</h3>
+              <div className="cms-fields">
+                <TypographyColor label="Announcement background" value={cms.appearance?.announcementBackground || "#24231f"} onChange={(v) => updateAppearance("announcementBackground", v)} />
+                <TypographyColor label="Announcement text" value={cms.appearance?.announcementText || "#ffffff"} onChange={(v) => updateAppearance("announcementText", v)} />
+                <TypographyColor label="Announcement highlight" value={cms.appearance?.announcementAccent || "#e6d6c5"} onChange={(v) => updateAppearance("announcementAccent", v)} />
+              </div>
+            </div>
+            <div className="cms-appearance-group">
+              <h3>Promotional banner</h3>
+              <div className="cms-fields">
+                <TypographyColor label="Promotional background" value={cms.appearance?.promoBackground || "#c5beb2"} onChange={(v) => updateAppearance("promoBackground", v)} />
+                <TypographyColor label="Promotional overlay color" value={cms.appearance?.promoOverlayColor || "#f6f3ec"} onChange={(v) => updateAppearance("promoOverlayColor", v)} />
+                <TypographyRange label="Promotional overlay opacity" value={cms.appearance?.promoOverlayOpacity ?? 82} min={0} max={100} suffix="%" onChange={(v) => updateAppearance("promoOverlayOpacity", v)} />
+                <TypographyColor label="Promotional eyebrow text" value={cms.appearance?.promoEyebrowColor || "#24231f"} onChange={(v) => updateAppearance("promoEyebrowColor", v)} />
+                <TypographyColor label="Promotional heading" value={cms.appearance?.promoHeadingColor || "#24231f"} onChange={(v) => updateAppearance("promoHeadingColor", v)} />
+                <TypographyColor label="Promotional subtitle" value={cms.appearance?.promoSubtitleColor || "#57534c"} onChange={(v) => updateAppearance("promoSubtitleColor", v)} />
+                <TypographyColor label="Promotional button background" value={cms.appearance?.promoButtonBackground || "#24231f"} onChange={(v) => updateAppearance("promoButtonBackground", v)} />
+                <TypographyColor label="Promotional button text" value={cms.appearance?.promoButtonText || "#ffffff"} onChange={(v) => updateAppearance("promoButtonText", v)} />
+                <TypographyColor label="Promotional button border" value={cms.appearance?.promoButtonBorder || "#24231f"} onChange={(v) => updateAppearance("promoButtonBorder", v)} />
+              </div>
+            </div>
+            <div className="cms-appearance-preview" style={{ background: cms.appearance?.heroBackgroundColor || "#c8c2b7" }}>
+              <div className="cms-appearance-preview-overlay" style={{ background: cms.appearance?.heroOverlayColor || "#12110f", opacity: (cms.appearance?.heroOverlayOpacity ?? 52) / 100 }} />
+              <div className="cms-appearance-preview-copy" style={{ textAlign: cms.typography?.alignment || "left" }}>
+                <h3 style={{ color: cms.typography?.headingColor || "#fff", fontFamily: cms.typography?.headingFont || "Playfair Display", fontSize: `${Math.min(cms.typography?.headingSize ?? 64, 52)}px`, fontWeight: cms.typography?.headingWeight || 500 }}>Style that feels like you.</h3>
+                <p style={{ color: cms.typography?.subtitleColor || "#fff" }}>Everyday essentials. Thoughtfully selected.</p>
+                <span style={{ background: cms.appearance?.primaryButtonBackground || "#fff", color: cms.appearance?.primaryButtonText || "#24231f", borderColor: cms.appearance?.primaryButtonBorder || "#fff" }}>SHOP WOMEN</span>
+              </div>
+            </div>
+          </>}
+
+          {activeTab === "typography" && <>
+            <div className="cms-section-title"><span>05 / DESIGN</span><h2>Hero typography</h2><p>Control the hero heading and subtitle appearance on your customer homepage.</p></div>
+            <div className="cms-fields">
+              <TypographySelect label="Heading font family" value={cms.typography?.headingFont || "Playfair Display"} onChange={(v) => updateTypography("headingFont", v)} options={[
+                { value: "Playfair Display", label: "Playfair Display — Elegant" },
+                { value: "DM Sans", label: "DM Sans — Modern" },
+                { value: "Montserrat", label: "Montserrat — Minimal" },
+                { value: "Cormorant Garamond", label: "Cormorant Garamond — Luxury" },
+                { value: "Lora", label: "Lora — Classic" },
+                { value: "Georgia", label: "Georgia — Serif" },
+                { value: "Arial", label: "Arial — Clean" },
+              ]} />
+              <TypographyRange label="Heading font size" value={cms.typography?.headingSize ?? 64} min={32} max={100} onChange={(v) => updateTypography("headingSize", v)} />
+              <TypographySelect label="Heading font weight" value={cms.typography?.headingWeight || "500"} onChange={(v) => updateTypography("headingWeight", v)} options={[{value:"300",label:"Light"},{value:"400",label:"Regular"},{value:"500",label:"Medium"},{value:"600",label:"Semi-bold"},{value:"700",label:"Bold"}]} />
+              <TypographyColor label="Heading color" value={cms.typography?.headingColor || "#ffffff"} onChange={(v) => updateTypography("headingColor", v)} />
+              <TypographySelect label="Subtitle font family" value={cms.typography?.subtitleFont || "DM Sans"} onChange={(v) => updateTypography("subtitleFont", v)} options={[{value:"DM Sans",label:"DM Sans"},{value:"Playfair Display",label:"Playfair Display"},{value:"Montserrat",label:"Montserrat"},{value:"Lora",label:"Lora"},{value:"Arial",label:"Arial"}]} />
+              <TypographyRange label="Subtitle font size" value={cms.typography?.subtitleSize ?? 15} min={12} max={30} onChange={(v) => updateTypography("subtitleSize", v)} />
+              <TypographyColor label="Subtitle color" value={cms.typography?.subtitleColor || "#ffffff"} onChange={(v) => updateTypography("subtitleColor", v)} />
+              <TypographySelect label="Text alignment" value={cms.typography?.alignment || "left"} onChange={(v) => updateTypography("alignment", v)} options={[{value:"left",label:"Left"},{value:"center",label:"Center"},{value:"right",label:"Right"}]} />
+              <TypographyRange label="Heading letter spacing" value={cms.typography?.letterSpacing ?? 0} min={-2} max={8} suffix="px" onChange={(v) => updateTypography("letterSpacing", v)} />
+            </div>
+            <div className="cms-typography-preview" style={{ textAlign: cms.typography?.alignment || "left", color: cms.typography?.headingColor || "#fff" }}>
+              <span>AUREL TYPOGRAPHY PREVIEW</span>
+              <h2 style={{ fontFamily: cms.typography?.headingFont || "Playfair Display", fontSize: `${cms.typography?.headingSize ?? 64}px`, fontWeight: cms.typography?.headingWeight || 500, letterSpacing: `${cms.typography?.letterSpacing ?? 0}px` }}>Style that feels like you.</h2>
+              <p style={{ fontFamily: cms.typography?.subtitleFont || "DM Sans", fontSize: `${cms.typography?.subtitleSize ?? 15}px`, color: cms.typography?.subtitleColor || "#fff" }}>Everyday essentials. Thoughtfully selected.</p>
+            </div>
+            <p className="cms-helper">The preview shows your typography settings. Save changes to apply them to the published customer homepage.</p>
           </>}
 
           {activeTab === "sections" && <>

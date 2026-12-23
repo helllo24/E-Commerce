@@ -10,6 +10,8 @@ import {
 import "./App.css";
 import Admin from "./Admin.jsx";
 import { readHomepageCMS, DEFAULT_HOMEPAGE_CMS } from "./HomepageCMS.jsx";
+import { readWebsitePages, WEBSITE_PAGES_EVENT } from "./WebsitePages.jsx";
+import { readNavigationFooter, NAV_FOOTER_EVENT } from "./NavigationFooter.jsx";
 
 const products = [
   { id: 1, name: "The Everyday Blazer", category: "Women", type: "Clothing", price: 2490, oldPrice: 3290, tag: "BESTSELLER", color: "Sand", sizes: ["XS", "S", "M", "L", "XL"], image: "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=900&q=85", description: "A timeless tailored layer designed to move effortlessly from workdays to weekends." },
@@ -32,25 +34,24 @@ function Header({ cartCount, wishCount, homepageCms }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [navigation, setNavigation] = useState(readNavigationFooter);
+  useEffect(() => { const sync = () => setNavigation(readNavigationFooter()); window.addEventListener(NAV_FOOTER_EVENT, sync); window.addEventListener("storage", sync); return () => { window.removeEventListener(NAV_FOOTER_EVENT, sync); window.removeEventListener("storage", sync); }; }, []);
   const navigate = useNavigate();
-  const announcement = homepageCms?.published ? homepageCms.announcement : DEFAULT_HOMEPAGE_CMS.announcement;
+  const activeCms = homepageCms?.published ? homepageCms : DEFAULT_HOMEPAGE_CMS;
+  const announcement = activeCms.announcement;
+  const appearance = activeCms.appearance || DEFAULT_HOMEPAGE_CMS.appearance;
   const submitSearch = (e) => {
     e.preventDefault();
     navigate(`/collections?search=${encodeURIComponent(query)}`);
     setSearchOpen(false); setMobileOpen(false);
   };
   return <>
-    {announcement?.enabled && <div className="announcement"><span>{announcement.leftText}</span><b>{announcement.message}</b><span>{announcement.rightText}</span></div>}
+    {announcement?.enabled && <div className="announcement" style={{ backgroundColor: appearance.announcementBackground || "#24231f", color: appearance.announcementText || "#ffffff" }}><span>{announcement.leftText}</span><b style={{ color: appearance.announcementAccent || "#e6d6c5" }}>{announcement.message}</b><span>{announcement.rightText}</span></div>}
     <header className="site-header">
       <button className="icon-btn mobile-menu" aria-label="Open menu" onClick={() => setMobileOpen(!mobileOpen)}>{mobileOpen ? <X /> : <Menu />}</button>
       <Link to="/" className="brand">AUREL<span>®</span><small>EVERYDAY, ELEVATED.</small></Link>
       <nav className={mobileOpen ? "main-nav open" : "main-nav"}>
-        <Link onClick={() => setMobileOpen(false)} to="/">Home</Link>
-        <Link onClick={() => setMobileOpen(false)} to="/women">Women <ChevronDown size={13}/></Link>
-        <Link onClick={() => setMobileOpen(false)} to="/men">Men <ChevronDown size={13}/></Link>
-        <Link onClick={() => setMobileOpen(false)} to="/collections">Collections</Link>
-        <Link onClick={() => setMobileOpen(false)} to="/new-arrivals">New Arrivals</Link>
-        <Link onClick={() => setMobileOpen(false)} to="/sale" className="sale-link">Sale</Link>
+        {navigation.header.filter((item) => item.enabled !== false).map((item) => <Link key={item.id} onClick={() => setMobileOpen(false)} to={item.path || "/"} className={item.id === "sale" ? "sale-link" : ""}>{item.label}</Link>)}
       </nav>
       <div className="header-actions">
         <button className="icon-btn" aria-label="Search" onClick={() => setSearchOpen(!searchOpen)}><Search /></button>
@@ -64,13 +65,14 @@ function Header({ cartCount, wishCount, homepageCms }) {
 }
 
 function Footer() {
+  const [navigation, setNavigation] = useState(readNavigationFooter);
+  useEffect(() => { const sync = () => setNavigation(readNavigationFooter()); window.addEventListener(NAV_FOOTER_EVENT, sync); window.addEventListener("storage", sync); return () => { window.removeEventListener(NAV_FOOTER_EVENT, sync); window.removeEventListener("storage", sync); }; }, []);
+  const footerLink = (item) => item.path?.startsWith("http") ? <a key={item.id} href={item.path} target="_blank" rel="noreferrer">{item.label}</a> : <Link key={item.id} to={item.path || "/"}>{item.label}</Link>;
   return <footer className="footer">
-    <div className="footer-top"><div className="footer-brand"><Link to="/" className="brand">AUREL<span>®</span></Link><p>Thoughtful everyday pieces. Made to move with you.</p><div className="socials"><a href="https://www.instagram.com/" target="_blank" rel="noreferrer" aria-label="Instagram">ig</a><a href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label="Facebook">f</a></div></div>
-      <div><h4>SHOP</h4><Link to="/women">Women</Link><Link to="/men">Men</Link><Link to="/new-arrivals">New Arrivals</Link><Link to="/sale">Sale</Link></div>
-      <div><h4>HELP</h4><Link to="/shipping">Shipping & Delivery</Link><Link to="/returns">Returns & Exchanges</Link><Link to="/faqs">FAQs</Link><Link to="/contact">Contact Us</Link></div>
-      <div><h4>ABOUT AUREL</h4><Link to="/about">Our Story</Link><Link to="/privacy">Privacy Policy</Link><Link to="/terms">Terms & Conditions</Link></div>
+    <div className="footer-top"><div className="footer-brand"><Link to="/" className="brand">AUREL<span>®</span></Link><p>{navigation.brandDescription}</p><div className="socials">{navigation.instagram && <a href={navigation.instagram} target="_blank" rel="noreferrer" aria-label="Instagram">ig</a>}{navigation.facebook && <a href={navigation.facebook} target="_blank" rel="noreferrer" aria-label="Facebook">f</a>}</div></div>
+      {navigation.footer.map((group) => <div key={group.id}><h4>{group.title}</h4>{group.links.map(footerLink)}</div>)}
     </div>
-    <div className="footer-bottom"><span>© 2026 AUREL. ALL RIGHTS RESERVED.</span><span>MADE FOR EVERYDAY LIVING.</span><span>INDIA · INR ₹</span></div>
+    <div className="footer-bottom"><span>{navigation.copyright}</span><span>{navigation.bottomText}</span><span>{navigation.regionText}</span></div>
   </footer>;
 }
 
@@ -114,9 +116,15 @@ function Home({ products, wishlist, toggleWish, quickAdd, homepageCms }) {
       </section>
     ),
     promo: cms.promo?.enabled !== false ? (
-      <section className="promo-banner">
+      <section className="promo-banner" style={{ backgroundColor: cms.appearance?.promoBackground || "#c5beb2" }}>
         <img src={cms.promo.image} alt="AUREL style edit" />
-        <div className="promo-copy"><span>{cms.promo.eyebrow}</span><h2>{cms.promo.title}<br/><em>{cms.promo.titleEmphasis}</em></h2><p>{cms.promo.subtitle}</p><Link to={cms.promo.buttonLink || "/collections"} className="btn btn-dark">{cms.promo.buttonText} <ArrowRight size={16}/></Link></div>
+        <div className="promo-shade" style={{ backgroundColor: cms.appearance?.promoOverlayColor || "#f6f3ec", opacity: (cms.appearance?.promoOverlayOpacity ?? 82) / 100 }} />
+        <div className="promo-copy">
+          <span style={{ color: cms.appearance?.promoEyebrowColor || "#24231f" }}>{cms.promo.eyebrow}</span>
+          <h2 style={{ color: cms.appearance?.promoHeadingColor || "#24231f" }}>{cms.promo.title}<br/><em>{cms.promo.titleEmphasis}</em></h2>
+          <p style={{ color: cms.appearance?.promoSubtitleColor || "#57534c" }}>{cms.promo.subtitle}</p>
+          <Link to={cms.promo.buttonLink || "/collections"} className="btn btn-dark" style={{ backgroundColor: cms.appearance?.promoButtonBackground || "#24231f", color: cms.appearance?.promoButtonText || "#ffffff", borderColor: cms.appearance?.promoButtonBorder || "#24231f" }}>{cms.promo.buttonText} <ArrowRight size={16}/></Link>
+        </div>
       </section>
     ) : null,
     bestsellers: (
@@ -134,11 +142,11 @@ function Home({ products, wishlist, toggleWish, quickAdd, homepageCms }) {
   };
 
   return <main>
-    {cms.hero?.enabled !== false && <section className="hero">
+    {cms.hero?.enabled !== false && <section className="hero" style={{ backgroundColor: cms.appearance?.heroBackgroundColor || "#c8c2b7" }}>
       <img src={cms.hero.image || DEFAULT_HOMEPAGE_CMS.hero.image} alt="AUREL latest fashion collection" />
-      <div className="hero-shade"></div>
-      <div className="hero-copy"><span>{cms.hero.eyebrow}</span><h1>{cms.hero.title}<br/><em>{cms.hero.titleEmphasis}</em></h1><p>{cms.hero.subtitle}</p>
-        <div className="hero-buttons"><Link to={cms.hero.primaryLink || "/women"} className="btn btn-light">{cms.hero.primaryText} <ArrowRight size={16}/></Link><Link to={cms.hero.secondaryLink || "/men"} className="btn btn-outline-light">{cms.hero.secondaryText}</Link></div>
+      <div className="hero-shade" style={{ backgroundColor: cms.appearance?.heroOverlayColor || "#12110f", opacity: (cms.appearance?.heroOverlayOpacity ?? 52) / 100 }}></div>
+      <div className="hero-copy" style={{ textAlign: cms.typography?.alignment || "left" }}><span style={{ color: cms.appearance?.heroEyebrowColor || "#ffffff" }}>{cms.hero.eyebrow}</span><h1 style={{ fontFamily: cms.typography?.headingFont || "Playfair Display", fontSize: `clamp(32px, ${((cms.typography?.headingSize || 64) / 1440) * 100}vw, ${cms.typography?.headingSize || 64}px)`, fontWeight: cms.typography?.headingWeight || 500, color: cms.typography?.headingColor || "#ffffff", letterSpacing: `${cms.typography?.letterSpacing || 0}px` }}>{cms.hero.title}<br/><em>{cms.hero.titleEmphasis}</em></h1><p style={{ fontFamily: cms.typography?.subtitleFont || "DM Sans", fontSize: `${cms.typography?.subtitleSize || 15}px`, color: cms.typography?.subtitleColor || "#ffffff" }}>{cms.hero.subtitle}</p>
+        <div className="hero-buttons"><Link to={cms.hero.primaryLink || "/women"} className="btn btn-light" style={{ backgroundColor: cms.appearance?.primaryButtonBackground || "#ffffff", color: cms.appearance?.primaryButtonText || "#24231f", borderColor: cms.appearance?.primaryButtonBorder || "#ffffff" }}>{cms.hero.primaryText} <ArrowRight size={16}/></Link><Link to={cms.hero.secondaryLink || "/men"} className="btn btn-outline-light" style={{ backgroundColor: cms.appearance?.secondaryButtonBackground || "transparent", color: cms.appearance?.secondaryButtonText || "#ffffff", borderColor: cms.appearance?.secondaryButtonBorder || "#ffffff" }}>{cms.hero.secondaryText}</Link></div>
       </div>
       <div className="hero-counter">01 <span>/</span> 03</div>
     </section>}
@@ -166,10 +174,25 @@ function ListingPage({ products, wishlist, toggleWish, quickAdd }) {
   </main>;
 }
 
+const REVIEW_STORAGE_KEY = "aurel_product_reviews_v1";
+function ProductReviewSection({ product }) {
+  const [reviews, setReviews] = useState(() => { try { return JSON.parse(localStorage.getItem(REVIEW_STORAGE_KEY) || "[]"); } catch { return []; } });
+  const [form, setForm] = useState({ customerName: "", email: "", rating: 5, title: "", comment: "" });
+  const [message, setMessage] = useState("");
+  useEffect(() => { const sync = () => { try { setReviews(JSON.parse(localStorage.getItem(REVIEW_STORAGE_KEY) || "[]")); } catch { setReviews([]); } }; window.addEventListener("aurel-reviews-updated", sync); window.addEventListener("storage", sync); return () => { window.removeEventListener("aurel-reviews-updated", sync); window.removeEventListener("storage", sync); }; }, []);
+  const approved = reviews.filter(r => String(r.productId) === String(product.id) && r.status === "Approved");
+  const average = approved.length ? (approved.reduce((sum, r) => sum + Number(r.rating || 0), 0) / approved.length).toFixed(1) : "—";
+  const submit = (event) => { event.preventDefault(); const all = (() => { try { return JSON.parse(localStorage.getItem(REVIEW_STORAGE_KEY) || "[]"); } catch { return []; } })(); const item = { id: `REV-${Date.now()}`, productId: product.id, productName: product.name, ...form, createdAt: new Date().toISOString(), status: "Pending" }; const next = [item, ...all]; localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(next)); window.dispatchEvent(new Event("aurel-reviews-updated")); setReviews(next); setForm({ customerName: "", email: "", rating: 5, title: "", comment: "" }); setMessage("Thank you. Your review has been submitted and is awaiting approval."); };
+  return <section className="product-reviews"><div className="product-reviews-heading"><div><span className="eyebrow">THE AUREL COMMUNITY</span><h2>Customer reviews</h2></div><div className="product-review-average"><b>★ {average}</b><span>{approved.length} approved {approved.length === 1 ? "review" : "reviews"}</span></div></div>
+    {approved.length ? <div className="approved-review-list">{approved.map(r => <article key={r.id}><div className="approved-review-top"><b>{r.customerName}</b><span>{"★".repeat(Number(r.rating))}{"☆".repeat(5 - Number(r.rating))}</span></div>{r.title && <strong>{r.title}</strong>}<p>{r.comment}</p><small>{new Date(r.createdAt).toLocaleDateString()}</small></article>)}</div> : <p className="no-product-reviews">No approved reviews yet. Be the first to share your thoughts.</p>}
+    <form className="product-review-form" onSubmit={submit}><h3>Write a review</h3><p>Your review will appear after it has been approved by our team.</p><div className="product-review-form-grid"><label>Your name<input required maxLength="70" value={form.customerName} onChange={e=>setForm({...form,customerName:e.target.value})}/></label><label>Email address<input required type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/></label></div><label>Your rating<select value={form.rating} onChange={e=>setForm({...form,rating:Number(e.target.value)})}>{[5,4,3,2,1].map(n=><option key={n} value={n}>{n} {n===1?"star":"stars"}</option>)}</select></label><label>Review title<input maxLength="100" value={form.title} onChange={e=>setForm({...form,title:e.target.value})} placeholder="Summarise your experience"/></label><label>Your review<textarea required minLength="10" maxLength="1200" rows="4" value={form.comment} onChange={e=>setForm({...form,comment:e.target.value})} placeholder="What did you like about this product?"/></label><button className="btn btn-dark" type="submit">SUBMIT REVIEW</button>{message && <span className="product-review-message">{message}</span>}</form>
+  </section>;
+}
+
 function ProductDetails({ products, wishlist,toggleWish,addToCart }) {
   const {id}=useParams(); const product=products.find(p=>p.id===Number(id)); const [size,setSize]=useState(""); const [qty,setQty]=useState(1); const [tab,setTab]=useState("description");
   if(!product)return <div className="empty-state"><h2>Product not found</h2><Link to="/collections">Continue shopping</Link></div>;
-  return <main className="detail-page page-width"><div className="breadcrumbs"><Link to="/">HOME</Link><ChevronRight size={13}/><Link to="/collections">COLLECTIONS</Link><ChevronRight size={13}/><span>{product.name.toUpperCase()}</span></div><div className="detail-layout"><div className="detail-image"><img src={product.image} alt={product.name}/></div><div className="detail-info"><span className="eyebrow">{product.category.toUpperCase()} / {product.type.toUpperCase()}</span><h1>{product.name}</h1><div className="detail-price"><b>{money(product.price)}</b>{product.oldPrice&&<del>{money(product.oldPrice)}</del>}<span>Inclusive of all taxes</span></div><p className="detail-description">{product.description}</p><div className="detail-color"><b>COLOUR</b><span>{product.color}</span></div><div className="size-heading"><b>SELECT SIZE</b><button onClick={()=>setTab("size")}>SIZE GUIDE</button></div><div className="size-options">{(product.sizes||["S","M","L","XL"]).map(s=><button key={s} className={size===s?"selected":""} onClick={()=>setSize(s)}>{s}</button>)}</div><div className="qty-row"><b>QUANTITY</b><div><button onClick={()=>setQty(Math.max(1,qty-1))}><Minus size={14}/></button><span>{qty}</span><button onClick={()=>setQty(Math.min(10,qty+1))}><Plus size={14}/></button></div></div><div className="detail-actions"><button className="btn btn-dark" onClick={()=>{if(!size){alert("Please select a size first.");return;}addToCart(product,size,qty);}}>ADD TO BAG <ShoppingBag size={17}/></button><button className={`detail-wish ${wishlist.includes(product.id)?"active":""}`} onClick={()=>toggleWish(product.id)}><Heart fill={wishlist.includes(product.id)?"currentColor":"none"}/></button></div><div className="delivery-note"><Truck/><div><b>Delivery & returns</b><span>Free shipping above ₹1,999. Easy 7-day returns on eligible items.</span></div></div><div className="detail-tabs"><button className={tab==="description"?"active":""} onClick={()=>setTab("description")}>DESCRIPTION</button><button className={tab==="size"?"active":""} onClick={()=>setTab("size")}>SIZE GUIDE</button><button className={tab==="care"?"active":""} onClick={()=>setTab("care")}>CARE</button></div><p className="tab-content">{tab==="description"?product.description:tab==="size"?"Please refer to the size selection above. If you are between sizes, we recommend choosing the larger size.":"Follow the care label on the garment. Wash with similar colours and avoid harsh detergents."}</p></div></div></main>;
+  return <main className="detail-page page-width"><div className="breadcrumbs"><Link to="/">HOME</Link><ChevronRight size={13}/><Link to="/collections">COLLECTIONS</Link><ChevronRight size={13}/><span>{product.name.toUpperCase()}</span></div><div className="detail-layout"><div className="detail-image"><img src={product.image} alt={product.name}/></div><div className="detail-info"><span className="eyebrow">{product.category.toUpperCase()} / {product.type.toUpperCase()}</span><h1>{product.name}</h1><div className="detail-price"><b>{money(product.price)}</b>{product.oldPrice&&<del>{money(product.oldPrice)}</del>}<span>Inclusive of all taxes</span></div><p className="detail-description">{product.description}</p><div className="detail-color"><b>COLOUR</b><span>{product.color}</span></div><div className="size-heading"><b>SELECT SIZE</b><button onClick={()=>setTab("size")}>SIZE GUIDE</button></div><div className="size-options">{(product.sizes||["S","M","L","XL"]).map(s=><button key={s} className={size===s?"selected":""} onClick={()=>setSize(s)}>{s}</button>)}</div><div className="qty-row"><b>QUANTITY</b><div><button onClick={()=>setQty(Math.max(1,qty-1))}><Minus size={14}/></button><span>{qty}</span><button onClick={()=>setQty(Math.min(10,qty+1))}><Plus size={14}/></button></div></div><div className="detail-actions"><button className="btn btn-dark" onClick={()=>{if(!size){alert("Please select a size first.");return;}addToCart(product,size,qty);}}>ADD TO BAG <ShoppingBag size={17}/></button><button className={`detail-wish ${wishlist.includes(product.id)?"active":""}`} onClick={()=>toggleWish(product.id)}><Heart fill={wishlist.includes(product.id)?"currentColor":"none"}/></button></div><div className="delivery-note"><Truck/><div><b>Delivery & returns</b><span>Free shipping above ₹1,999. Easy 7-day returns on eligible items.</span></div></div><div className="detail-tabs"><button className={tab==="description"?"active":""} onClick={()=>setTab("description")}>DESCRIPTION</button><button className={tab==="size"?"active":""} onClick={()=>setTab("size")}>SIZE GUIDE</button><button className={tab==="care"?"active":""} onClick={()=>setTab("care")}>CARE</button></div><p className="tab-content">{tab==="description"?product.description:tab==="size"?"Please refer to the size selection above. If you are between sizes, we recommend choosing the larger size.":"Follow the care label on the garment. Wash with similar colours and avoid harsh detergents."}</p></div></div><ProductReviewSection product={product}/></main>;
 }
 
 function CartPage({ cart,setCart }) {
@@ -189,17 +212,78 @@ function AccountPage() {
 }
 
 function CheckoutPage({ cart, onPlaceOrder }) {
-  const navigate=useNavigate();
-  const subtotal=cart.reduce((sum,item)=>sum+item.price*item.qty,0);
-  const shipping=subtotal>=1999||subtotal===0?0:99;
-  const [form,setForm]=useState({name:"",email:"",phone:"",address:"",city:"",state:"Tamil Nadu",pincode:"",payment:"Cash on Delivery"});
-  const [errors,setErrors]=useState("");
-  const update=(key,value)=>setForm(old=>({...old,[key]:value}));
-  function submit(e){e.preventDefault();if(!cart.length){navigate("/collections");return;}if(form.phone.length<10||form.pincode.length<6){setErrors("Enter a valid 10-digit phone number and 6-digit PIN code.");return;}const order=onPlaceOrder(form,{subtotal,shipping,total:subtotal+shipping});navigate(`/order-success/${order.id}`);}
-  if(!cart.length)return <main className="page-width empty-state"><h2>Your bag is empty</h2><Link to="/collections" className="btn btn-dark">CONTINUE SHOPPING</Link></main>;
-  return <main className="page-width checkout-page"><div className="listing-intro"><span className="eyebrow">ALMOST YOURS</span><h1>Checkout</h1><p>Complete your delivery details to place a demo order.</p></div><form className="checkout-layout" onSubmit={submit}><section className="checkout-form"><div className="checkout-section"><h2>Contact information</h2><div className="checkout-fields"><label>FULL NAME<input required value={form.name} onChange={e=>update("name",e.target.value)} placeholder="Your full name"/></label><label>EMAIL ADDRESS<input required type="email" value={form.email} onChange={e=>update("email",e.target.value)} placeholder="you@example.com"/></label><label>PHONE NUMBER<input required inputMode="numeric" maxLength="10" value={form.phone} onChange={e=>update("phone",e.target.value.replace(/\D/g,""))} placeholder="10-digit mobile number"/></label></div></div><div className="checkout-section"><h2>Delivery address</h2><div className="checkout-fields"><label className="field-wide">ADDRESS<input required value={form.address} onChange={e=>update("address",e.target.value)} placeholder="House no., street, area"/></label><label>CITY<input required value={form.city} onChange={e=>update("city",e.target.value)} placeholder="City"/></label><label>STATE<input required value={form.state} onChange={e=>update("state",e.target.value)}/></label><label>PIN CODE<input required inputMode="numeric" maxLength="6" value={form.pincode} onChange={e=>update("pincode",e.target.value.replace(/\D/g,""))} placeholder="6-digit PIN code"/></label></div></div><div className="checkout-section"><h2>Payment method</h2><label className="payment-choice"><input type="radio" checked={form.payment==="Cash on Delivery"} onChange={()=>update("payment","Cash on Delivery")}/> Cash on Delivery <span>Available in this frontend demo</span></label><label className="payment-choice disabled-choice"><input type="radio" checked={form.payment==="Online Payment"} onChange={()=>update("payment","Online Payment")}/> Online payment <span>Will be enabled with payment gateway integration</span></label></div>{errors&&<p className="checkout-error">{errors}</p>}<p className="checkout-demo-note">Demo checkout only: this creates a local sample order. No payment is collected and no delivery request is sent.</p><button className="btn btn-dark checkout-submit">PLACE DEMO ORDER <ArrowRight size={16}/></button></section><aside className="order-summary"><h3>YOUR ORDER</h3>{cart.map(item=><div className="checkout-summary-item" key={item.key}><img src={item.image} alt=""/><div><b>{item.name}</b><span>Size {item.size} · Qty {item.qty}</span></div><strong>{money(item.price*item.qty)}</strong></div>)}<div><span>Subtotal</span><b>{money(subtotal)}</b></div><div><span>Shipping</span><b>{shipping?money(shipping):"FREE"}</b></div><div className="summary-total"><span>Total</span><b>{money(subtotal+shipping)}</b></div></aside></form></main>;
-}
+  const navigate = useNavigate();
+  const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  const shipping = subtotal >= 1999 || subtotal === 0 ? 0 : 99;
+  const [form, setForm] = useState({ name: "", email: "", phone: "", address: "", city: "", state: "Tamil Nadu", pincode: "", payment: "Cash on Delivery" });
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [couponMessage, setCouponMessage] = useState("");
+  const [errors, setErrors] = useState("");
+  const update = (key, value) => setForm(old => ({ ...old, [key]: value }));
 
+  function validateCoupon(rawCode, customer = form) {
+    const code = rawCode.trim().toUpperCase();
+    if (!code) return { error: "Enter a coupon code." };
+    const coupons = readLocal("aurel_promotions_v1", []);
+    const coupon = coupons.find(item => String(item.code).toUpperCase() === code);
+    if (!coupon) return { error: "This coupon code is not valid." };
+    const now = Date.now();
+    if (!coupon.enabled) return { error: "This coupon is currently disabled." };
+    if (coupon.startsAt && new Date(coupon.startsAt).getTime() > now) return { error: "This coupon is not active yet." };
+    if (coupon.expiresAt && new Date(coupon.expiresAt).getTime() < now) return { error: "This coupon has expired." };
+    if (coupon.usageLimit && Number(coupon.usedCount || 0) >= Number(coupon.usageLimit)) return { error: "This coupon has reached its usage limit." };
+    if (subtotal < Number(coupon.minOrder || 0)) return { error: `Minimum order of ${money(coupon.minOrder)} is required.` };
+    if (coupon.scope === "category" && !cart.some(item => item.category === coupon.category)) return { error: "This coupon does not apply to the products in your bag." };
+    if (coupon.scope === "products" && !(coupon.productIds || []).some(id => cart.some(item => String(item.id) === String(id)))) return { error: "This coupon does not apply to the products in your bag." };
+    if (customer.email || customer.phone) {
+      const orders = readLocal("aurel_demo_orders_v1", []);
+      const usedByCustomer = orders.filter(order => order.couponCode === code && ((customer.email && order.customer?.email?.toLowerCase() === customer.email.toLowerCase()) || (customer.phone && order.customer?.phone === customer.phone))).length;
+      if (usedByCustomer >= Number(coupon.perCustomerLimit || 1)) return { error: "You have already used this coupon the maximum number of times." };
+    }
+    const eligibleSubtotal = coupon.scope === "category"
+      ? cart.filter(item => item.category === coupon.category).reduce((sum, item) => sum + item.price * item.qty, 0)
+      : coupon.scope === "products"
+        ? cart.filter(item => (coupon.productIds || []).some(id => String(id) === String(item.id))).reduce((sum, item) => sum + item.price * item.qty, 0)
+        : subtotal;
+    const discount = coupon.discountType === "percentage"
+      ? Math.round(eligibleSubtotal * Number(coupon.discountValue) / 100)
+      : Math.min(eligibleSubtotal, Number(coupon.discountValue));
+    if (discount <= 0) return { error: "This coupon cannot be applied to the current bag." };
+    return { coupon, discount };
+  }
+
+  function applyCoupon() {
+    const result = validateCoupon(couponInput);
+    if (result.error) { setAppliedCoupon(null); setCouponMessage(result.error); return; }
+    setAppliedCoupon({ code: result.coupon.code, discount: result.discount });
+    setCouponMessage(`${result.coupon.code} applied successfully.`);
+  }
+
+  function submit(e) {
+    e.preventDefault();
+    if (!cart.length) { navigate("/collections"); return; }
+    if (form.phone.length < 10 || form.pincode.length < 6) { setErrors("Enter a valid 10-digit phone number and 6-digit PIN code."); return; }
+    let discount = 0;
+    let couponCode = "";
+    if (appliedCoupon) {
+      const result = validateCoupon(appliedCoupon.code, form);
+      if (result.error) { setAppliedCoupon(null); setCouponMessage(result.error); return; }
+      discount = result.discount;
+      couponCode = result.coupon.code;
+      const coupons = readLocal("aurel_promotions_v1", []);
+      localStorage.setItem("aurel_promotions_v1", JSON.stringify(coupons.map(c => c.code === couponCode ? { ...c, usedCount: Number(c.usedCount || 0) + 1 } : c)));
+      window.dispatchEvent(new Event("aurel-promotions-updated"));
+    }
+    const total = Math.max(0, subtotal + shipping - discount);
+    const order = onPlaceOrder(form, { subtotal, shipping, discount, couponCode, total });
+    navigate(`/order-success/${order.id}`);
+  }
+
+  if (!cart.length) return <main className="page-width empty-state"><h2>Your bag is empty</h2><Link to="/collections" className="btn btn-dark">CONTINUE SHOPPING</Link></main>;
+  const total = Math.max(0, subtotal + shipping - (appliedCoupon?.discount || 0));
+  return <main className="page-width checkout-page"><div className="listing-intro"><span className="eyebrow">ALMOST YOURS</span><h1>Checkout</h1><p>Complete your delivery details to place a demo order.</p></div><form className="checkout-layout" onSubmit={submit}><section className="checkout-form"><div className="checkout-section"><h2>Contact information</h2><div className="checkout-fields"><label>FULL NAME<input required value={form.name} onChange={e => update("name", e.target.value)} placeholder="Your full name"/></label><label>EMAIL ADDRESS<input required type="email" value={form.email} onChange={e => update("email", e.target.value)} placeholder="you@example.com"/></label><label>PHONE NUMBER<input required inputMode="numeric" maxLength="10" value={form.phone} onChange={e => update("phone", e.target.value.replace(/\D/g, ""))} placeholder="10-digit mobile number"/></label></div></div><div className="checkout-section"><h2>Delivery address</h2><div className="checkout-fields"><label className="field-wide">ADDRESS<input required value={form.address} onChange={e => update("address", e.target.value)} placeholder="House no., street, area"/></label><label>CITY<input required value={form.city} onChange={e => update("city", e.target.value)} placeholder="City"/></label><label>STATE<input required value={form.state} onChange={e => update("state", e.target.value)}/></label><label>PIN CODE<input required inputMode="numeric" maxLength="6" value={form.pincode} onChange={e => update("pincode", e.target.value.replace(/\D/g, ""))} placeholder="6-digit PIN code"/></label></div></div><div className="checkout-section"><h2>Discount code</h2><div className="checkout-coupon-row"><input aria-label="Coupon code" value={couponInput} onChange={e => setCouponInput(e.target.value.toUpperCase())} placeholder="Enter coupon code"/><button type="button" className="btn btn-outline-dark" onClick={applyCoupon}>APPLY</button>{appliedCoupon && <button type="button" className="checkout-remove-coupon" onClick={() => { setAppliedCoupon(null); setCouponMessage("Coupon removed."); }}>REMOVE</button>}</div>{couponMessage && <p className={`checkout-coupon-message ${appliedCoupon ? "success" : "error"}`}>{couponMessage}</p>}</div><div className="checkout-section"><h2>Payment method</h2><label className="payment-choice"><input type="radio" checked={form.payment === "Cash on Delivery"} onChange={() => update("payment", "Cash on Delivery")}/> Cash on Delivery <span>Available in this frontend demo</span></label><label className="payment-choice disabled-choice"><input type="radio" checked={form.payment === "Online Payment"} onChange={() => update("payment", "Online Payment")}/> Online payment <span>Will be enabled with payment gateway integration</span></label></div>{errors && <p className="checkout-error">{errors}</p>}<p className="checkout-demo-note">Demo checkout only: this creates a local sample order. No payment is collected and no delivery request is sent.</p><button className="btn btn-dark checkout-submit">PLACE DEMO ORDER <ArrowRight size={16}/></button></section><aside className="order-summary"><h3>YOUR ORDER</h3>{cart.map(item => <div className="checkout-summary-item" key={item.key}><img src={item.image} alt=""/><div><b>{item.name}</b><span>Size {item.size} · Qty {item.qty}</span></div><strong>{money(item.price * item.qty)}</strong></div>)}<div><span>Subtotal</span><b>{money(subtotal)}</b></div><div><span>Shipping</span><b>{shipping ? money(shipping) : "FREE"}</b></div>{appliedCoupon && <div className="checkout-discount"><span>Discount ({appliedCoupon.code})</span><b>−{money(appliedCoupon.discount)}</b></div>}<div className="summary-total"><span>Total</span><b>{money(total)}</b></div></aside></form></main>;
+}
 function OrderSuccessPage(){const {id}=useParams();const order=readLocal("aurel_demo_orders_v1",[]).find(item=>String(item.id)===String(id));return <main className="page-width order-success"><div className="success-mark">✓</div><span className="eyebrow">ORDER PLACED</span><h1>Thank you for choosing AUREL.</h1><p>Your demo order has been saved in this browser.</p>{order&&<div className="success-order-card"><span>ORDER REFERENCE</span><b>{order.id}</b><span>ORDER TOTAL</span><b>{money(order.total)}</b><span>PAYMENT</span><b>{order.payment}</b></div>}<div className="success-actions"><Link className="btn btn-dark" to="/account/orders">VIEW ORDER HISTORY</Link><Link className="btn btn-outline-dark" to="/collections">CONTINUE SHOPPING</Link></div></main>;}
 
 function OrderHistoryPage(){const orders=readLocal("aurel_demo_orders_v1",[]);return <main className="page-width order-history"><div className="listing-intro"><span className="eyebrow">YOUR AUREL ACCOUNT</span><h1>Order history</h1><p>Orders placed in this browser demo.</p></div>{orders.length?<div className="history-list">{orders.map(order=><article className="history-card" key={order.id}><div><span>ORDER #{order.id}</span><b>{new Date(order.createdAt).toLocaleDateString("en-IN")}</b></div><div><span>ITEMS</span><b>{order.items.reduce((n,item)=>n+item.qty,0)}</b></div><div><span>TOTAL</span><b>{money(order.total)}</b></div><div><span>STATUS</span><b className="demo-order-status">Demo order</b></div></article>)}</div>:<div className="empty-state"><ShoppingBag size={34}/><h2>No orders yet</h2><p>Your placed demo orders will appear here.</p><Link to="/collections" className="btn btn-dark">START SHOPPING</Link></div>}</main>;
@@ -207,7 +291,20 @@ function OrderHistoryPage(){const orders=readLocal("aurel_demo_orders_v1",[]);re
 
 const readLocal=(key,fallback)=>{try{const value=localStorage.getItem(key);return value?JSON.parse(value):fallback;}catch{return fallback;}};
 
-function InfoPage({ title }) { return <main className="page-width info-page"><span className="eyebrow">AUREL CUSTOMER CARE</span><h1>{title}</h1><p>We're here to make your AUREL experience simple and enjoyable. More information will be available here soon.</p><Link to="/collections" className="btn btn-dark">CONTINUE SHOPPING</Link></main>; }
+function InfoPage({ title, pageId }) {
+  const [page, setPage] = useState(() => readWebsitePages().find((item) => item.id === pageId));
+  useEffect(() => {
+    const sync = () => setPage(readWebsitePages().find((item) => item.id === pageId));
+    window.addEventListener(WEBSITE_PAGES_EVENT, sync);
+    window.addEventListener("storage", sync);
+    window.addEventListener("focus", sync);
+    return () => { window.removeEventListener(WEBSITE_PAGES_EVENT, sync); window.removeEventListener("storage", sync); window.removeEventListener("focus", sync); };
+  }, [pageId]);
+  const current = page || { title, published: true, content: "We're here to help with your orders, products and shopping experience." };
+  if (current.published === false) return <main className="page-width info-page"><span className="eyebrow">AUREL CUSTOMER CARE</span><h1>Page unavailable</h1><p>This page is currently being updated. Please check back soon.</p><Link to="/collections" className="btn btn-dark">CONTINUE SHOPPING</Link></main>;
+  const paragraphs = (current.content || "").split(/\n\s*\n/);
+  return <main className="page-width info-page"><span className="eyebrow">AUREL CUSTOMER CARE</span><h1>{current.title || title}</h1><div className="info-page-content">{paragraphs.map((paragraph, index) => <p key={index}>{paragraph.split("\n").map((line, lineIndex) => <span key={lineIndex}>{line}{lineIndex < paragraph.split("\n").length - 1 && <br/>}</span>)}</p>)}</div><Link to="/collections" className="btn btn-dark">CONTINUE SHOPPING</Link></main>;
+}
 
 function StoreApp() {
   const [homepageCms, setHomepageCms] = useState(() => readHomepageCMS());
@@ -215,7 +312,7 @@ function StoreApp() {
   const [wishlist,setWishlist]=useState(()=>readLocal("aurel_wishlist_v1",[]));
   const [productsState,setProductsState]=useState(()=>{
     const admin=readLocal("aurel_admin_products_v1",null);
-    return admin?admin.filter(p=>p.status!=="Draft").map(p=>({...p,color:p.color||"As shown",sizes:p.sizes||["S","M","L","XL"],description:p.description||"A considered AUREL wardrobe essential."})):products;
+    return admin?admin.filter(p=>p.status!=="Draft" && !(p.hideWhenOutOfStock && Number(p.stock || 0) <= 0)).map(p=>({...p,color:p.color||"As shown",sizes:p.sizes||["S","M","L","XL"],description:p.description||"A considered AUREL wardrobe essential."})):products;
   });
   const [toast,setToast]=useState("");
   useEffect(() => {
@@ -231,7 +328,7 @@ function StoreApp() {
   }, []);
   useEffect(()=>{localStorage.setItem("aurel_cart_v1",JSON.stringify(cart));},[cart]);
   useEffect(()=>{localStorage.setItem("aurel_wishlist_v1",JSON.stringify(wishlist));},[wishlist]);
-  useEffect(()=>{const sync=()=>{const admin=readLocal("aurel_admin_products_v1",null);if(admin)setProductsState(admin.filter(p=>p.status!=="Draft").map(p=>({...p,color:p.color||"As shown",sizes:p.sizes||["S","M","L","XL"],description:p.description||"A considered AUREL wardrobe essential."})));};window.addEventListener("aurel-products-updated",sync);window.addEventListener("storage",sync);return()=>{window.removeEventListener("aurel-products-updated",sync);window.removeEventListener("storage",sync);};},[]);
+  useEffect(()=>{const sync=()=>{const admin=readLocal("aurel_admin_products_v1",null);if(admin)setProductsState(admin.filter(p=>p.status!=="Draft" && !(p.hideWhenOutOfStock && Number(p.stock || 0) <= 0)).map(p=>({...p,color:p.color||"As shown",sizes:p.sizes||["S","M","L","XL"],description:p.description||"A considered AUREL wardrobe essential."})));};window.addEventListener("aurel-products-updated",sync);window.addEventListener("storage",sync);return()=>{window.removeEventListener("aurel-products-updated",sync);window.removeEventListener("storage",sync);};},[]);
   const notify=(msg)=>{setToast(msg);window.clearTimeout(window.__aurelToast);window.__aurelToast=window.setTimeout(()=>setToast(""),2200);};
   const toggleWish=(id)=>{setWishlist(w=>{const exists=w.includes(id);notify(exists?"Removed from wishlist":"Added to wishlist");return exists?w.filter(x=>x!==id):[...w,id];});};
   const addToCart=(product,size="M",qty=1)=>{if(Number(product.stock)===0){notify("This item is currently out of stock");return;}setCart(c=>{const key=`${product.id}-${size}`;const found=c.find(x=>x.key===key);return found?c.map(x=>x.key===key?{...x,qty:Math.min(10,x.qty+qty)}:x):[...c,{...product,key,size,qty}];});notify("Added to your bag");};
@@ -253,7 +350,7 @@ function StoreApp() {
     <Route path="/account" element={<AccountPage/>}/>
     <Route path="/account/orders" element={<OrderHistoryPage/>}/>
     <Route path="/admin/*" element={<Admin/>}/>
-    {["shipping","returns","faqs","contact","about","privacy","terms"].map(x=><Route key={x} path={`/${x}`} element={<InfoPage title={x.replace(/^./,c=>c.toUpperCase()).replace("faqs","FAQs")}/>}/>)}
+    {[{id:"shipping",title:"Shipping & Delivery"},{id:"returns",title:"Returns & Refunds"},{id:"faqs",title:"Frequently Asked Questions"},{id:"contact",title:"Contact Us"},{id:"about",title:"About Us"},{id:"privacy",title:"Privacy Policy"},{id:"terms",title:"Terms & Conditions"}].map(page=><Route key={page.id} path={`/${page.id}`} element={<InfoPage title={page.title} pageId={page.id}/>}/>)}
     <Route path="*" element={<InfoPage title="Page not found"/>}/>
   </Routes><Footer/><Toast message={toast}/></BrowserRouter>;
 }

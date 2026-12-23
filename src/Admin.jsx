@@ -28,10 +28,21 @@ import {
   Eye,
   RefreshCw,
   PanelsTopLeft,
+  TicketPercent,
+  FileText,
+  Link2,
+  Star,
+  BarChart3,
 } from "lucide-react";
 
 import "./Admin.css";
 import HomepageCMS from "./HomepageCMS.jsx";
+import PromotionsPage from "./PromotionsPage.jsx";
+import WebsitePages from "./WebsitePages.jsx";
+import NavigationFooter from "./NavigationFooter.jsx";
+import InventoryPage from "./InventoryPage.jsx";
+import ReviewManagement from "./ReviewManagement.jsx";
+import ReportsAnalytics from "./ReportsAnalytics.jsx";
 
 const STORAGE_KEY = "aurel_admin_products_v1";
 const ORDER_KEY = "aurel_demo_orders_v1";
@@ -618,10 +629,40 @@ function AdminShell({ children, onLogout }) {
     },
 
     {
-  to: "/admin/homepage",
-  label: "Homepage CMS",
-  icon: PanelsTopLeft,
-},
+      to: "/admin/homepage",
+      label: "Homepage CMS",
+      icon: PanelsTopLeft,
+    },
+    {
+      to: "/admin/promotions",
+      label: "Promotions & Coupons",
+      icon: TicketPercent,
+    },
+    {
+      to: "/admin/website-pages",
+      label: "Website Pages",
+      icon: FileText,
+    },
+    {
+      to: "/admin/navigation-footer",
+      label: "Navigation & Footer",
+      icon: Link2,
+    },
+    {
+      to: "/admin/inventory",
+      label: "Advanced Inventory",
+      icon: Boxes,
+    },
+    {
+      to: "/admin/reviews",
+      label: "Reviews & Feedback",
+      icon: Star,
+    },
+    {
+      to: "/admin/reports",
+      label: "Reports & Analytics",
+      icon: BarChart3,
+    },
   ];
 
   return (
@@ -2828,9 +2869,27 @@ export default function Admin() {
         />
 
         <Route
-  path="homepage"
-  element={<HomepageCMS />}
-/>
+          path="homepage"
+          element={<HomepageCMS />}
+        />
+        <Route
+          path="promotions"
+          element={<PromotionsPage />}
+        />
+        <Route
+          path="website-pages"
+          element={<WebsitePages />}
+        />
+        <Route
+          path="navigation-footer"
+          element={<NavigationFooter />}
+        />
+        <Route
+          path="inventory"
+          element={<InventoryPage products={products} saveProducts={saveProducts} />}
+        />
+        <Route path="reviews" element={<ReviewManagement />} />
+        <Route path="reports" element={<ReportsAnalytics />} />
       </Routes>
     </AdminShell>
   );
