@@ -44,9 +44,9 @@ import InventoryPage from "./InventoryPage.jsx";
 import ReviewManagement from "./ReviewManagement.jsx";
 import ReportsAnalytics from "./ReportsAnalytics.jsx";
 
-const STORAGE_KEY = "aurel_admin_products_v1";
-const ORDER_KEY = "aurel_demo_orders_v1";
-const CATEGORY_KEY = "aurel_admin_categories_v1";
+const STORAGE_KEY = "Varahaa Boutique & Fancy_admin_products_v1";
+const ORDER_KEY = "Varahaa Boutique & Fancy_demo_orders_v1";
+const CATEGORY_KEY = "Varahaa Boutique & Fancy_admin_categories_v1";
 
 const seedCategories = [
   {
@@ -289,16 +289,16 @@ const formatDate = (date) => {
 /* ADMIN LOGIN */
 
 function AdminLogin({ onLogin }) {
-  const [email, setEmail] = useState("admin@aurel.in");
-  const [password, setPassword] = useState("Aurel@123");
+  const [email, setEmail] = useState("admin@Varahaa Boutique & Fancy.in");
+  const [password, setPassword] = useState("Varahaa Boutique & Fancy@123");
   const [error, setError] = useState("");
 
   function submit(e) {
     e.preventDefault();
 
     if (
-      email.trim().toLowerCase() === "admin@aurel.in" &&
-      password === "Aurel@123"
+      email.trim().toLowerCase() === "admin@Varahaa Boutique & Fancy.in" &&
+      password === "Varahaa Boutique & Fancy@123"
     ) {
       onLogin();
     } else {
@@ -310,7 +310,7 @@ function AdminLogin({ onLogin }) {
     <div className="admin-login-wrap">
       <form className="admin-login" onSubmit={submit}>
         <Link to="/" className="admin-logo">
-          AUREL<span>®</span>
+          Varahaa Boutique & Fancy<span>®</span>
         </Link>
 
         <p className="admin-kicker">STORE MANAGEMENT</p>
@@ -318,7 +318,7 @@ function AdminLogin({ onLogin }) {
         <h1>Admin sign in</h1>
 
         <p className="admin-muted">
-          Sign in to manage your AUREL store.
+          Sign in to manage your Varahaa Boutique & Fancy store.
         </p>
 
         <label>
@@ -349,8 +349,8 @@ function AdminLogin({ onLogin }) {
 
         <div className="admin-demo">
           <b>Demo access</b>
-          <span>admin@aurel.in</span>
-          <span>Aurel@123</span>
+          <span>admin@Varahaa Boutique & Fancy.in</span>
+          <span>Varahaa Boutique & Fancy@123</span>
         </div>
 
         <Link to="/" className="admin-back">
@@ -669,7 +669,7 @@ function AdminShell({ children, onLogout }) {
     <div className="admin-shell">
       <aside className={`admin-sidebar ${navOpen ? "show" : ""}`}>
         <Link to="/admin" className="admin-logo">
-          AUREL<span>®</span>
+          Varahaa Boutique & Fancy<span>®</span>
           <small>ADMIN STUDIO</small>
         </Link>
 
@@ -716,7 +716,7 @@ function AdminShell({ children, onLogout }) {
           </button>
 
           <div>
-            <span className="admin-muted">AUREL / ADMIN</span>
+            <span className="admin-muted">Varahaa Boutique & Fancy / ADMIN</span>
             <b>Store management</b>
           </div>
 
@@ -2454,14 +2454,14 @@ function PlaceholderPage({ title, description }) {
 
 /* ADMIN SETTINGS PAGE */
 
-const SETTINGS_STORAGE_KEY = "aurel_store_settings_v1";
+const SETTINGS_STORAGE_KEY = "Varahaa Boutique & Fancy_store_settings_v1";
 
 const defaultStoreSettings = {
-  storeName: "AUREL",
-  storeEmail: "support@aurel.in",
+  storeName: "Varahaa Boutique & Fancy",
+  storeEmail: "support@Varahaa Boutique & Fancy.in",
   phone: "",
   address: "",
-  description: "Discover timeless fashion with AUREL.",
+  description: "Discover timeless fashion with Varahaa Boutique & Fancy.",
   currency: "INR",
   taxRate: "0",
   freeShippingLimit: "999",
@@ -2529,7 +2529,7 @@ function SettingsPage() {
       <div className="admin-page-heading">
         <div>
           <h1>Store Settings</h1>
-          <p>Manage your AUREL store information and preferences.</p>
+          <p>Manage your Varahaa Boutique & Fancy store information and preferences.</p>
         </div>
       </div>
 
@@ -2770,7 +2770,7 @@ function SettingsPage() {
 
 export default function Admin() {
   const [loggedIn, setLoggedIn] = useState(
-    () => sessionStorage.getItem("aurel_admin_session") === "active"
+    () => sessionStorage.getItem("Varahaa Boutique & Fancy_admin_session") === "active"
   );
 
   const [products, setProducts] = useState(
@@ -2789,7 +2789,7 @@ export default function Admin() {
     );
 
     window.dispatchEvent(
-      new Event("aurel-products-updated")
+      new Event("Varahaa Boutique & Fancy-products-updated")
     );
   }, [products]);
 
@@ -2807,12 +2807,12 @@ export default function Admin() {
   };
 
   function login() {
-    sessionStorage.setItem("aurel_admin_session", "active");
+    sessionStorage.setItem("Varahaa Boutique & Fancy_admin_session", "active");
     setLoggedIn(true);
   }
 
   function logout() {
-    sessionStorage.removeItem("aurel_admin_session");
+    sessionStorage.removeItem("Varahaa Boutique & Fancy_admin_session");
     setLoggedIn(false);
   }
 

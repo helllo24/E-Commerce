@@ -15,19 +15,19 @@ import {
 
 import "./HomepageCMS.css";
 
-export const HOMEPAGE_CMS_KEY = "aurel_homepage_cms_v1";
+export const HOMEPAGE_CMS_KEY = "Varahaa Boutique & Fancy_homepage_cms_v1";
 
 export const DEFAULT_HOMEPAGE_CMS = {
   announcement: {
     enabled: true,
     leftText: "NEW SEASON, NEW YOU",
-    message: "EXTRA 10% OFF ON YOUR FIRST ORDER · USE AUREL10",
+    message: "EXTRA 10% OFF ON YOUR FIRST ORDER · USE Varahaa Boutique & Fancy10",
     rightText: "FREE SHIPPING ABOVE ₹1,999",
   },
 
   hero: {
     enabled: true,
-    eyebrow: "THE AUREL EDIT · 2026",
+    eyebrow: "THE Varahaa Boutique & Fancy EDIT · 2026",
     title: "Style that",
     titleEmphasis: "feels like you.",
     subtitle: "Everyday essentials. Thoughtfully selected.",
@@ -439,7 +439,7 @@ export default function HomepageCMS() {
       );
 
       window.dispatchEvent(
-        new Event("aurel-homepage-updated")
+        new Event("Varahaa Boutique & Fancy-homepage-updated")
       );
 
       setSavedMessage(
@@ -457,7 +457,7 @@ export default function HomepageCMS() {
   const reset = () => {
     if (
       !window.confirm(
-        "Reset homepage content to the original AUREL defaults?"
+        "Reset homepage content to the original Varahaa Boutique & Fancy defaults?"
       )
     ) {
       return;
@@ -468,7 +468,7 @@ export default function HomepageCMS() {
     localStorage.removeItem(HOMEPAGE_CMS_KEY);
 
     window.dispatchEvent(
-      new Event("aurel-homepage-updated")
+      new Event("Varahaa Boutique & Fancy-homepage-updated")
     );
 
     setSavedMessage("Homepage content reset to defaults.");
@@ -543,7 +543,7 @@ export default function HomepageCMS() {
           <h1>Homepage CMS</h1>
 
           <p className="admin-muted">
-            Edit the content customers see on the AUREL homepage.
+            Edit the content customers see on the Varahaa Boutique & Fancy homepage.
           </p>
         </div>
 
@@ -836,7 +836,7 @@ export default function HomepageCMS() {
     </div>
   </>
 )}
-
+np
 
           {/* ================= HERO ================= */}
 
@@ -847,7 +847,7 @@ export default function HomepageCMS() {
                 <h2>Main hero banner</h2>
                 <p>
                   Control the first visual customers see
-                  when they visit AUREL.
+                  when they visit Varahaa Boutique & Fancy.
                 </p>
               </div>
 
@@ -1683,7 +1683,7 @@ export default function HomepageCMS() {
                   color: cms.typography.headingColor || "#fff",
                 }}
               >
-                <span>AUREL TYPOGRAPHY PREVIEW</span>
+                <span>Varahaa Boutique & Fancy TYPOGRAPHY PREVIEW</span>
 
                 <h2
                   style={{

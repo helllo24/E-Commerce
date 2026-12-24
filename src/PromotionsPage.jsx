@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { Plus, Pencil, Trash2, Search, TicketPercent, X, Copy, RefreshCw } from "lucide-react";
 import "./PromotionsPage.css";
 
-const COUPON_KEY = "aurel_promotions_v1";
-const PRODUCT_KEY = "aurel_admin_products_v1";
-const CATEGORY_KEY = "aurel_admin_categories_v1";
+const COUPON_KEY = "Varahaa Boutique & Fancy_promotions_v1";
+const PRODUCT_KEY = "Varahaa Boutique & Fancy_admin_products_v1";
+const CATEGORY_KEY = "Varahaa Boutique & Fancy_admin_categories_v1";
 const read = (key, fallback) => {
   try { const value = localStorage.getItem(key); return value ? JSON.parse(value) : fallback; }
   catch { return fallback; }
@@ -37,7 +37,7 @@ export default function PromotionsPage() {
   const [error, setError] = useState("");
   const [saved, setSaved] = useState("");
 
-  useEffect(() => { localStorage.setItem(COUPON_KEY, JSON.stringify(coupons)); window.dispatchEvent(new Event("aurel-promotions-updated")); }, [coupons]);
+  useEffect(() => { localStorage.setItem(COUPON_KEY, JSON.stringify(coupons)); window.dispatchEvent(new Event("Varahaa Boutique & Fancy-promotions-updated")); }, [coupons]);
 
   const filtered = useMemo(() => coupons.filter(c => `${c.code} ${c.name}`.toLowerCase().includes(search.toLowerCase())), [coupons, search]);
   const activeCount = coupons.filter(c => couponState(c) === "Active").length;

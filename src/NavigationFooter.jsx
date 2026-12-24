@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Plus, Trash2, ChevronUp, ChevronDown, Save, RotateCcw, Eye } from "lucide-react";
 
-export const NAV_FOOTER_KEY = "aurel_navigation_footer_v1";
-export const NAV_FOOTER_EVENT = "aurel-navigation-footer-updated";
+export const NAV_FOOTER_KEY = "Varahaa Boutique & Fancy_navigation_footer_v1";
+export const NAV_FOOTER_EVENT = "Varahaa Boutique & Fancy-navigation-footer-updated";
 
 export const DEFAULT_NAV_FOOTER = {
   header: [
@@ -16,12 +16,12 @@ export const DEFAULT_NAV_FOOTER = {
   footer: [
     { id: "shop", title: "SHOP", links: [{ id: "women", label: "Women", path: "/women" }, { id: "men", label: "Men", path: "/men" }, { id: "new", label: "New Arrivals", path: "/new-arrivals" }, { id: "sale", label: "Sale", path: "/sale" }] },
     { id: "help", title: "HELP", links: [{ id: "shipping", label: "Shipping & Delivery", path: "/shipping" }, { id: "returns", label: "Returns & Exchanges", path: "/returns" }, { id: "faqs", label: "FAQs", path: "/faqs" }, { id: "contact", label: "Contact Us", path: "/contact" }] },
-    { id: "about", title: "ABOUT AUREL", links: [{ id: "story", label: "Our Story", path: "/about" }, { id: "privacy", label: "Privacy Policy", path: "/privacy" }, { id: "terms", label: "Terms & Conditions", path: "/terms" }] },
+    { id: "about", title: "ABOUT Varahaa Boutique & Fancy", links: [{ id: "story", label: "Our Story", path: "/about" }, { id: "privacy", label: "Privacy Policy", path: "/privacy" }, { id: "terms", label: "Terms & Conditions", path: "/terms" }] },
   ],
   brandDescription: "Thoughtful everyday pieces. Made to move with you.",
   instagram: "https://www.instagram.com/",
   facebook: "https://www.facebook.com/",
-  copyright: "© 2026 AUREL. ALL RIGHTS RESERVED.",
+  copyright: "© 2026 Varahaa Boutique & Fancy. ALL RIGHTS RESERVED.",
   bottomText: "MADE FOR EVERYDAY LIVING.",
   regionText: "INDIA · INR ₹",
 };

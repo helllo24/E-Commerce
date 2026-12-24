@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { Search, Star, Check, X, Trash2, MessageSquare, RefreshCw } from "lucide-react";
 import "./ReviewManagement.css";
 
-const KEY = "aurel_product_reviews_v1";
+const KEY = "Varahaa Boutique & Fancy_product_reviews_v1";
 const readReviews = () => { try { const value = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(value) ? value : []; } catch { return []; } };
-const saveReviews = (items) => { localStorage.setItem(KEY, JSON.stringify(items)); window.dispatchEvent(new Event("aurel-reviews-updated")); };
+const saveReviews = (items) => { localStorage.setItem(KEY, JSON.stringify(items)); window.dispatchEvent(new Event("Varahaa Boutique & Fancy-reviews-updated")); };
 const dateLabel = (value) => value ? new Date(value).toLocaleDateString() : "—";
 
 export default function ReviewManagement() {
@@ -13,7 +13,7 @@ export default function ReviewManagement() {
   const [status, setStatus] = useState("All");
   const [rating, setRating] = useState("All");
   const [selected, setSelected] = useState(null);
-  useEffect(() => { const sync = () => setReviews(readReviews()); window.addEventListener("aurel-reviews-updated", sync); window.addEventListener("storage", sync); return () => { window.removeEventListener("aurel-reviews-updated", sync); window.removeEventListener("storage", sync); }; }, []);
+  useEffect(() => { const sync = () => setReviews(readReviews()); window.addEventListener("Varahaa Boutique & Fancy-reviews-updated", sync); window.addEventListener("storage", sync); return () => { window.removeEventListener("Varahaa Boutique & Fancy-reviews-updated", sync); window.removeEventListener("storage", sync); }; }, []);
   const stats = useMemo(() => ({ total: reviews.length, pending: reviews.filter(r => r.status === "Pending").length, approved: reviews.filter(r => r.status === "Approved").length, average: reviews.length ? (reviews.reduce((sum, r) => sum + Number(r.rating || 0), 0) / reviews.length).toFixed(1) : "0.0" }), [reviews]);
   const filtered = reviews.filter(r => (status === "All" || r.status === status) && (rating === "All" || String(r.rating) === rating) && [r.productName, r.customerName, r.email, r.title, r.comment].some(v => String(v || "").toLowerCase().includes(query.toLowerCase())));
   const update = (id, nextStatus) => { const next = reviews.map(r => r.id === id ? { ...r, status: nextStatus, moderatedAt: new Date().toISOString() } : r); setReviews(next); saveReviews(next); if (selected?.id === id) setSelected({ ...selected, status: nextStatus }); };

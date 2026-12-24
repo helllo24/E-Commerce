@@ -79,7 +79,7 @@ function Header({ cartCount, wishCount, homepageCms }) {
       </button>
 
       <Link to="/" className="brand">
-        AUREL<span>®</span><small>EVERYDAY, ELEVATED.</small>
+        Varahaa Boutique & Fancy<span>®</span><small>EVERYDAY, ELEVATED.</small>
       </Link>
 
       <nav className={mobileOpen ? "main-nav open" : "main-nav"}>
@@ -144,7 +144,7 @@ function Footer() {
   return <footer className="footer">
     <div className="footer-top">
       <div className="footer-brand">
-        <Link to="/" className="brand">AUREL<span>®</span></Link>
+        <Link to="/" className="brand">Varahaa Boutique & Fancy<span>®</span></Link>
         <p>{navigation.brandDescription}</p>
         <div className="socials">
           {navigation.instagram && <a href={navigation.instagram} target="_blank" rel="noreferrer" aria-label="Instagram">ig</a>}
@@ -349,7 +349,7 @@ function Home({ products, wishlist, toggleWish, quickAdd, homepageCms }) {
           backgroundColor: cms.appearance?.promoBackground || "#c5beb2",
         }}
       >
-        <img src={cms.promo.image} alt="AUREL style edit" />
+        <img src={cms.promo.image} alt="Varahaa Boutique & Fancy style edit" />
         <div
           className="promo-shade"
           style={{
@@ -387,7 +387,7 @@ function Home({ products, wishlist, toggleWish, quickAdd, homepageCms }) {
       <section className="product-section page-width">
         <SectionHeading
           eyebrow="YOUR NEW GO-TO'S"
-          title="The AUREL bestsellers"
+          title="The Varahaa Boutique & Fancy bestsellers"
           link="SHOP BESTSELLERS"
           to="/collections"
         />
@@ -408,7 +408,7 @@ function Home({ products, wishlist, toggleWish, quickAdd, homepageCms }) {
     sale: (
       <section className="sale-band" style={saleHeightStyle}>
         <div>
-          <span>THE AUREL SALE</span>
+          <span>THE Varahaa Boutique & Fancy SALE</span>
           <h2>A little more style.<br />A little less spend.</h2>
           <p>Discover selected pieces at special prices.</p>
         </div>
@@ -421,7 +421,7 @@ function Home({ products, wishlist, toggleWish, quickAdd, homepageCms }) {
     newsletter: (
       <section className="newsletter page-width">
         <div>
-          <span className="eyebrow">THE AUREL LETTER</span>
+          <span className="eyebrow">THE Varahaa Boutique & Fancy LETTER</span>
           <h2>Good things, straight to your inbox.</h2>
           <p>Be the first to know about new drops, exclusive offers and more.</p>
         </div>
@@ -442,7 +442,7 @@ function Home({ products, wishlist, toggleWish, quickAdd, homepageCms }) {
         >
           <img
             src={cms.hero.image || DEFAULT_HOMEPAGE_CMS.hero.image}
-            alt="AUREL latest fashion collection"
+            alt="Varahaa Boutique & Fancy latest fashion collection"
           />
           <div
             className="hero-shade"
@@ -558,7 +558,7 @@ function ListingPage({ products, wishlist, toggleWish, quickAdd }) {
   const title = path === "/women" ? "Women's collection"
     : path === "/men" ? "Men's collection"
       : path === "/new-arrivals" ? "New arrivals"
-        : path === "/sale" ? "The AUREL sale"
+        : path === "/sale" ? "The Varahaa Boutique & Fancy sale"
           : "Shop all";
 
   const filtered = useMemo(() => {
@@ -596,7 +596,7 @@ function ListingPage({ products, wishlist, toggleWish, quickAdd }) {
     </div>
 
     <div className="listing-intro">
-      <span className="eyebrow">THE AUREL COLLECTION</span>
+      <span className="eyebrow">THE Varahaa Boutique & Fancy COLLECTION</span>
       <h1>{title}</h1>
       <p>Find the pieces that make every day feel a little more considered.</p>
     </div>
@@ -648,7 +648,7 @@ function ListingPage({ products, wishlist, toggleWish, quickAdd }) {
   </main>;
 }
 
-const REVIEW_STORAGE_KEY = "aurel_product_reviews_v1";
+const REVIEW_STORAGE_KEY = "Varahaa Boutique & Fancy_product_reviews_v1";
 
 function ProductReviewSection({ product }) {
   const [reviews, setReviews] = useState(() => {
@@ -673,11 +673,11 @@ function ProductReviewSection({ product }) {
       }
     };
 
-    window.addEventListener("aurel-reviews-updated", sync);
+    window.addEventListener("Varahaa Boutique & Fancy-reviews-updated", sync);
     window.addEventListener("storage", sync);
 
     return () => {
-      window.removeEventListener("aurel-reviews-updated", sync);
+      window.removeEventListener("Varahaa Boutique & Fancy-reviews-updated", sync);
       window.removeEventListener("storage", sync);
     };
   }, []);
@@ -712,7 +712,7 @@ function ProductReviewSection({ product }) {
 
     const next = [item, ...all];
     localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(next));
-    window.dispatchEvent(new Event("aurel-reviews-updated"));
+    window.dispatchEvent(new Event("Varahaa Boutique & Fancy-reviews-updated"));
     setReviews(next);
     setForm({ customerName: "", email: "", rating: 5, title: "", comment: "" });
     setMessage("Thank you. Your review has been submitted and is awaiting approval.");
@@ -721,7 +721,7 @@ function ProductReviewSection({ product }) {
   return <section className="product-reviews">
     <div className="product-reviews-heading">
       <div>
-        <span className="eyebrow">THE AUREL COMMUNITY</span>
+        <span className="eyebrow">THE Varahaa Boutique & Fancy COMMUNITY</span>
         <h2>Customer reviews</h2>
       </div>
       <div className="product-review-average">
@@ -880,7 +880,7 @@ function CartPage({ cart, setCart }) {
 
   return <main className="page-width cart-page">
     <div className="listing-intro">
-      <span className="eyebrow">YOUR AUREL BAG</span>
+      <span className="eyebrow">YOUR Varahaa Boutique & Fancy BAG</span>
       <h1>Shopping bag</h1>
       <p>{cart.length} {cart.length === 1 ? "item" : "items"} in your bag</p>
     </div>
@@ -957,7 +957,7 @@ function AccountPage() {
 
   return <main className="account-page">
     <div className="account-card">
-      <span className="eyebrow">WELCOME TO AUREL</span>
+      <span className="eyebrow">WELCOME TO Varahaa Boutique & Fancy</span>
       <h1>{mode === "login" ? "Sign in" : "Create an account"}</h1>
       <p>Access your orders, saved pieces and more.</p>
 
@@ -975,7 +975,7 @@ function AccountPage() {
       </p>
 
       <p className="switch-auth">
-        {mode === "login" ? "New to AUREL?" : "Already have an account?"}
+        {mode === "login" ? "New to Varahaa Boutique & Fancy?" : "Already have an account?"}
         {" "}
         <button onClick={() => setMode(mode === "login" ? "register" : "login")}>
           {mode === "login" ? "Create an account" : "Sign in"}
@@ -1008,7 +1008,7 @@ function CheckoutPage({ cart, onPlaceOrder }) {
     const code = rawCode.trim().toUpperCase();
     if (!code) return { error: "Enter a coupon code." };
 
-    const coupons = readLocal("aurel_promotions_v1", []);
+    const coupons = readLocal("Varahaa Boutique & Fancy_promotions_v1", []);
     const coupon = coupons.find(item => String(item.code).toUpperCase() === code);
 
     if (!coupon) return { error: "This coupon code is not valid." };
@@ -1024,7 +1024,7 @@ function CheckoutPage({ cart, onPlaceOrder }) {
     if (coupon.scope === "products" && !(coupon.productIds || []).some(id => cart.some(item => String(item.id) === String(id)))) return { error: "This coupon does not apply to the products in your bag." };
 
     if (customer.email || customer.phone) {
-      const orders = readLocal("aurel_demo_orders_v1", []);
+      const orders = readLocal("Varahaa Boutique & Fancy_demo_orders_v1", []);
       const usedByCustomer = orders.filter(order =>
         order.couponCode === code &&
         (
@@ -1094,15 +1094,15 @@ function CheckoutPage({ cart, onPlaceOrder }) {
       discount = result.discount;
       couponCode = result.coupon.code;
 
-      const coupons = readLocal("aurel_promotions_v1", []);
+      const coupons = readLocal("Varahaa Boutique & Fancy_promotions_v1", []);
       localStorage.setItem(
-        "aurel_promotions_v1",
+        "Varahaa Boutique & Fancy_promotions_v1",
         JSON.stringify(coupons.map(c =>
           c.code === couponCode ? { ...c, usedCount: Number(c.usedCount || 0) + 1 } : c
         ))
       );
 
-      window.dispatchEvent(new Event("aurel-promotions-updated"));
+      window.dispatchEvent(new Event("Varahaa Boutique & Fancy-promotions-updated"));
     }
 
     const total = Math.max(0, subtotal + shipping - discount);
@@ -1224,12 +1224,12 @@ function CheckoutPage({ cart, onPlaceOrder }) {
 
 function OrderSuccessPage() {
   const { id } = useParams();
-  const order = readLocal("aurel_demo_orders_v1", []).find(item => String(item.id) === String(id));
+  const order = readLocal("Varahaa Boutique & Fancy_demo_orders_v1", []).find(item => String(item.id) === String(id));
 
   return <main className="page-width order-success">
     <div className="success-mark">✓</div>
     <span className="eyebrow">ORDER PLACED</span>
-    <h1>Thank you for choosing AUREL.</h1>
+    <h1>Thank you for choosing Varahaa Boutique & Fancy.</h1>
     <p>Your demo order has been saved in this browser.</p>
 
     {order && (
@@ -1248,11 +1248,11 @@ function OrderSuccessPage() {
 }
 
 function OrderHistoryPage() {
-  const orders = readLocal("aurel_demo_orders_v1", []);
+  const orders = readLocal("Varahaa Boutique & Fancy_demo_orders_v1", []);
 
   return <main className="page-width order-history">
     <div className="listing-intro">
-      <span className="eyebrow">YOUR AUREL ACCOUNT</span>
+      <span className="eyebrow">YOUR Varahaa Boutique & Fancy ACCOUNT</span>
       <h1>Order history</h1>
       <p>Orders placed in this browser demo.</p>
     </div>
@@ -1313,7 +1313,7 @@ function InfoPage({ title, pageId }) {
 
   if (current.published === false) {
     return <main className="page-width info-page">
-      <span className="eyebrow">AUREL CUSTOMER CARE</span>
+      <span className="eyebrow">Varahaa Boutique & Fancy CUSTOMER CARE</span>
       <h1>Page unavailable</h1>
       <p>This page is currently being updated. Please check back soon.</p>
       <Link to="/collections" className="btn btn-dark">CONTINUE SHOPPING</Link>
@@ -1323,7 +1323,7 @@ function InfoPage({ title, pageId }) {
   const paragraphs = (current.content || "").split(/\n\s*\n/);
 
   return <main className="page-width info-page">
-    <span className="eyebrow">AUREL CUSTOMER CARE</span>
+    <span className="eyebrow">Varahaa Boutique & Fancy CUSTOMER CARE</span>
     <h1>{current.title || title}</h1>
     <div className="info-page-content">
       {paragraphs.map((paragraph, index) => (
@@ -1343,11 +1343,11 @@ function InfoPage({ title, pageId }) {
 
 function StoreApp() {
   const [homepageCms, setHomepageCms] = useState(() => readHomepageCMS());
-  const [cart, setCart] = useState(() => readLocal("aurel_cart_v1", []));
-  const [wishlist, setWishlist] = useState(() => readLocal("aurel_wishlist_v1", []));
+  const [cart, setCart] = useState(() => readLocal("Varahaa Boutique & Fancy_cart_v1", []));
+  const [wishlist, setWishlist] = useState(() => readLocal("Varahaa Boutique & Fancy_wishlist_v1", []));
 
   const [productsState, setProductsState] = useState(() => {
-    const admin = readLocal("aurel_admin_products_v1", null);
+    const admin = readLocal("Varahaa Boutique & Fancy_admin_products_v1", null);
 
     return admin
       ? admin
@@ -1356,7 +1356,7 @@ function StoreApp() {
             ...p,
             color: p.color || "As shown",
             sizes: p.sizes || ["S", "M", "L", "XL"],
-            description: p.description || "A considered AUREL wardrobe essential."
+            description: p.description || "A considered Varahaa Boutique & Fancy wardrobe essential."
           }))
       : products;
   });
@@ -1366,28 +1366,28 @@ function StoreApp() {
   useEffect(() => {
     const syncHomepage = () => setHomepageCms(readHomepageCMS());
 
-    window.addEventListener("aurel-homepage-updated", syncHomepage);
+    window.addEventListener("Varahaa Boutique & Fancy-homepage-updated", syncHomepage);
     window.addEventListener("storage", syncHomepage);
     window.addEventListener("focus", syncHomepage);
 
     return () => {
-      window.removeEventListener("aurel-homepage-updated", syncHomepage);
+      window.removeEventListener("Varahaa Boutique & Fancy-homepage-updated", syncHomepage);
       window.removeEventListener("storage", syncHomepage);
       window.removeEventListener("focus", syncHomepage);
     };
   }, []);
 
   useEffect(() => {
-    localStorage.setItem("aurel_cart_v1", JSON.stringify(cart));
+    localStorage.setItem("Varahaa Boutique & Fancy_cart_v1", JSON.stringify(cart));
   }, [cart]);
 
   useEffect(() => {
-    localStorage.setItem("aurel_wishlist_v1", JSON.stringify(wishlist));
+    localStorage.setItem("Varahaa Boutique & Fancy_wishlist_v1", JSON.stringify(wishlist));
   }, [wishlist]);
 
   useEffect(() => {
     const sync = () => {
-      const admin = readLocal("aurel_admin_products_v1", null);
+      const admin = readLocal("Varahaa Boutique & Fancy_admin_products_v1", null);
 
       if (admin) {
         setProductsState(
@@ -1397,25 +1397,25 @@ function StoreApp() {
               ...p,
               color: p.color || "As shown",
               sizes: p.sizes || ["S", "M", "L", "XL"],
-              description: p.description || "A considered AUREL wardrobe essential."
+              description: p.description || "A considered Varahaa Boutique & Fancy wardrobe essential."
             }))
         );
       }
     };
 
-    window.addEventListener("aurel-products-updated", sync);
+    window.addEventListener("Varahaa Boutique & Fancy-products-updated", sync);
     window.addEventListener("storage", sync);
 
     return () => {
-      window.removeEventListener("aurel-products-updated", sync);
+      window.removeEventListener("Varahaa Boutique & Fancy-products-updated", sync);
       window.removeEventListener("storage", sync);
     };
   }, []);
 
   const notify = (msg) => {
     setToast(msg);
-    window.clearTimeout(window.__aurelToast);
-    window.__aurelToast = window.setTimeout(() => setToast(""), 2200);
+    window.clearTimeout(window.__varahaaToast);
+    window.__varahaaToast = window.setTimeout(() => setToast(""), 2200);
   };
 
   const toggleWish = (id) => {
@@ -1447,7 +1447,7 @@ function StoreApp() {
   const quickAdd = (product) => addToCart(product, product.sizes?.[0] || "M", 1);
 
   const placeOrder = (customer, totals) => {
-    const orders = readLocal("aurel_demo_orders_v1", []);
+    const orders = readLocal("Varahaa Boutique & Fancy_demo_orders_v1", []);
 
     const order = {
       id: `AU${Date.now().toString().slice(-8)}`,
@@ -1460,7 +1460,7 @@ function StoreApp() {
       ...totals
     };
 
-    localStorage.setItem("aurel_demo_orders_v1", JSON.stringify([order, ...orders]));
+    localStorage.setItem("Varahaa Boutique & Fancy_demo_orders_v1", JSON.stringify([order, ...orders]));
     setCart([]);
 
     return order;

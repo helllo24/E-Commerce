@@ -2,8 +2,8 @@ import { useMemo, useState } from "react";
 import { AlertTriangle, Boxes, History, Plus, RefreshCw, Search, SlidersHorizontal } from "lucide-react";
 import "./InventoryPage.css";
 
-const HISTORY_KEY = "aurel_inventory_history_v1";
-const SETTINGS_KEY = "aurel_inventory_settings_v1";
+const HISTORY_KEY = "Varahaa Boutique & Fancy_inventory_history_v1";
+const SETTINGS_KEY = "Varahaa Boutique & Fancy_inventory_settings_v1";
 const readJson = (key, fallback) => { try { const value = JSON.parse(localStorage.getItem(key)); return value ?? fallback; } catch { return fallback; } };
 const makeSku = (product) => `AUR-${String(product.category || "GEN").replace(/[^a-z]/gi, "").slice(0, 3).toUpperCase() || "GEN"}-${String(product.id).padStart(4, "0")}`;
 

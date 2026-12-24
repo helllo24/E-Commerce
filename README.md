@@ -1,4 +1,4 @@
-AUREL FRONTEND - CUSTOMER SHOPPING FLOW (PHASE 2)
+Varahaa Boutique & Fancy FRONTEND - CUSTOMER SHOPPING FLOW (PHASE 2)
 
 FILES
 - App.jsx: replace src/App.jsx
@@ -23,12 +23,12 @@ WHAT IS INCLUDED
 - Demo order creation and confirmation page.
 - Demo order history page at /account/orders.
 - Admin catalogue changes are synchronised with the storefront in the same browser.
-- Admin seed catalogue now contains all 12 original AUREL products.
+- Admin seed catalogue now contains all 12 original Varahaa Boutique & Fancy products.
 - Customer login/register screen remains UI-only and clearly explains that authentication is deferred until Spring Boot integration.
 
 DEMO ADMIN LOGIN
-Email: admin@aurel.in
-Password: Aurel@123
+Email: admin@Varahaa Boutique & Fancy.in
+Password: Varahaa Boutique & Fancy@123
 
 IMPORTANT
 This is frontend prototype behaviour only. Orders are stored in this browser and are not sent to a server. No payment, email, delivery booking, real customer authentication, or secure admin authorization exists yet. Do not use this as a live store. Browser localStorage can be cleared and has limited capacity, especially for uploaded images.
