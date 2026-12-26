@@ -288,74 +288,82 @@ const formatDate = (date) => {
 
 /* ADMIN LOGIN */
 
+
 function AdminLogin({ onLogin }) {
-  const [email, setEmail] = useState("admin@Varahaa Boutique & Fancy.in");
-  const [password, setPassword] = useState("Varahaa Boutique & Fancy@123");
+  // Change these two values to your preferred login credentials
+  const ADMIN_EMAIL = "admin@varahaa.in";
+  const ADMIN_PASSWORD = "Admin@123";
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
-  function submit(e) {
+  const submit = (e) => {
     e.preventDefault();
 
+    const enteredEmail = email.trim().toLowerCase();
+    const correctEmail = ADMIN_EMAIL.trim().toLowerCase();
+
     if (
-      email.trim().toLowerCase() === "admin@Varahaa Boutique & Fancy.in" &&
-      password === "Varahaa Boutique & Fancy@123"
+      enteredEmail === correctEmail &&
+      password === ADMIN_PASSWORD
     ) {
+      setError("");
       onLogin();
     } else {
-      setError("Incorrect demo credentials. Please try again.");
+      setError("Invalid admin email or password. Please try again.");
     }
-  }
+  };
 
   return (
     <div className="admin-login-wrap">
       <form className="admin-login" onSubmit={submit}>
-        <Link to="/" className="admin-logo">
-          Varahaa Boutique & Fancy<span>®</span>
-        </Link>
-
-        <p className="admin-kicker">STORE MANAGEMENT</p>
-
-        <h1>Admin sign in</h1>
-
-        <p className="admin-muted">
-          Sign in to manage your Varahaa Boutique & Fancy store.
-        </p>
-
-        <label>
-          Email address
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-        </label>
-
-        <label>
-          Password
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </label>
-
-        {error && <p className="admin-error">{error}</p>}
-
-        <button className="admin-primary">
-          SIGN IN <ArrowUpRight size={16} />
-        </button>
-
-        <div className="admin-demo">
-          <b>Demo access</b>
-          <span>admin@Varahaa Boutique & Fancy.in</span>
-          <span>Varahaa Boutique & Fancy@123</span>
+        <div className="admin-login-header">
+          <h2>Admin Login</h2>
+          <p>Varahaa Boutique & Fancy</p>
         </div>
 
-        <Link to="/" className="admin-back">
-          ← Back to storefront
-        </Link>
+        <div className="admin-login-field">
+          <label htmlFor="admin-email">Email Address</label>
+          <input
+            id="admin-email"
+            type="email"
+            placeholder="Enter admin email"
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              setError("");
+            }}
+            autoComplete="username"
+            required
+          />
+        </div>
+
+        <div className="admin-login-field">
+          <label htmlFor="admin-password">Password</label>
+          <input
+            id="admin-password"
+            type="password"
+            placeholder="Enter admin password"
+            value={password}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              setError("");
+            }}
+            autoComplete="current-password"
+            required
+          />
+        </div>
+
+        {error && (
+          <p className="admin-error" role="alert">
+            {error}
+          </p>
+        )}
+
+        <button type="submit" className="admin-primary">
+          SIGN IN
+        </button>
       </form>
     </div>
   );

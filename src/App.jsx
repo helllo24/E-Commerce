@@ -1,4 +1,4 @@
-
+import api from "./services/api";
 import { useEffect, useMemo, useState } from "react";
 import {
   Search, UserRound, Heart, ShoppingBag, Menu, X, ChevronDown,
@@ -952,40 +952,371 @@ function WishlistPage({ products, wishlist, toggleWish, quickAdd }) {
   </main>;
 }
 
+
 function AccountPage() {
   const [mode, setMode] = useState("login");
+  const [isLoggedIn, setIsLoggedIn] = useState(
+    Boolean(localStorage.getItem("varahaa_access_token"))
+  );
 
-  return <main className="account-page">
-    <div className="account-card">
-      <span className="eyebrow">WELCOME TO Varahaa Boutique & Fancy</span>
-      <h1>{mode === "login" ? "Sign in" : "Create an account"}</h1>
-      <p>Access your orders, saved pieces and more.</p>
+  const [form, setForm] = useState({
+    fullName: "",
+    email: "",
+    phone: "",
+    password: "",
+  });
 
-      <form onSubmit={e => e.preventDefault()}>
-        {mode === "register" && <label>FULL NAME<input required placeholder="Your name" /></label>}
-        <label>EMAIL ADDRESS<input required type="email" placeholder="you@example.com" /></label>
-        <label>PASSWORD<input required type="password" minLength="6" placeholder="Enter your password" /></label>
-        <button className="btn btn-dark" type="button" disabled>
-          {mode === "login" ? "SIGN IN" : "CREATE ACCOUNT"} <ArrowRight size={16} />
-        </button>
-      </form>
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
-      <p className="auth-backend-note">
-        Account sign-in and registration will be activated when the Spring Boot backend is connected. Your details are not submitted or stored yet.
-      </p>
+  const navigate = useNavigate();
 
-      <p className="switch-auth">
-        {mode === "login" ? "New to Varahaa Boutique & Fancy?" : "Already have an account?"}
-        {" "}
-        <button onClick={() => setMode(mode === "login" ? "register" : "login")}>
-          {mode === "login" ? "Create an account" : "Sign in"}
-        </button>
-      </p>
+  const getUser = () => {
+    try {
+      return JSON.parse(
+        localStorage.getItem("varahaa_user") || "{}"
+      );
+    } catch {
+      return {};
+    }
+  };
 
-      <Link className="account-orders-link" to="/account/orders">View order history</Link>
-    </div>
-  </main>;
+  const [user, setUser] = useState(getUser);
+
+  useEffect(() => {
+  const token = localStorage.getItem("varahaa_access_token");
+
+  if (!token) {
+    setIsLoggedIn(false);
+    return;
+  }
+
+  const fetchProfile = async () => {
+    try {
+      const response = await api.get("/customers/me");
+
+      const profile = response.data?.data ?? response.data;
+
+      setUser(profile);
+
+      localStorage.setItem(
+        "varahaa_user",
+        JSON.stringify(profile)
+      );
+
+      setIsLoggedIn(true);
+    } catch (err) {
+      console.error("Profile loading failed:", err);
+
+      if (err.response?.status === 401 || err.response?.status === 403) {
+        localStorage.removeItem("varahaa_access_token");
+        localStorage.removeItem("varahaa_user");
+        setUser({});
+        setIsLoggedIn(false);
+      } else {
+        setError("Unable to load your profile. Please try again.");
+      }
+    }
+  };
+
+  fetchProfile();
+}, []);
+
+  const update = (key, value) => {
+    setForm((old) => ({
+      ...old,
+      [key]: value,
+    }));
+  };
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+
+    setError("");
+    setSuccess("");
+    setLoading(true);
+
+    try {
+      if (mode === "register") {
+        await api.post("/auth/register", {
+          fullName: form.fullName.trim(),
+          email: form.email.trim(),
+          phone: form.phone.trim(),
+          password: form.password,
+        });
+
+        setSuccess("Registration successful! Please sign in.");
+
+        setMode("login");
+
+        setForm((old) => ({
+          ...old,
+          fullName: "",
+          phone: "",
+          password: "",
+        }));
+      } else {
+        const response = await api.post("/auth/login", {
+          email: form.email.trim(),
+          password: form.password,
+        });
+
+        const loginData = response.data?.data;
+        const token = loginData?.accessToken;
+
+        if (!token) {
+          throw new Error("Access token not received from server.");
+        }
+
+        localStorage.setItem("varahaa_access_token", token);
+
+        const userData = {
+          userId: loginData.userId,
+          fullName: loginData.fullName,
+          email: loginData.email,
+          role: loginData.role,
+        };
+
+        localStorage.setItem(
+          "varahaa_user",
+          JSON.stringify(userData)
+        );
+
+        setUser(userData);
+        setIsLoggedIn(true);
+        setSuccess("Login successful!");
+
+        navigate("/");
+      }
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        err.response?.data?.error ||
+        err.message ||
+        "Something went wrong. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleLogout() {
+    setLoading(true);
+    setError("");
+
+    try {
+      await api.post("/auth/logout");
+    } catch (err) {
+      setError(
+        "Server logout could not be confirmed. Your local session will still be cleared."
+      );
+      console.error("Logout failed:", err);
+    } finally {
+      localStorage.removeItem("varahaa_access_token");
+      localStorage.removeItem("varahaa_user");
+
+      setUser({});
+      setIsLoggedIn(false);
+      setMode("login");
+      setForm({
+        fullName: "",
+        email: "",
+        phone: "",
+        password: "",
+      });
+
+      setLoading(false);
+    }
+  }
+
+  // Logged-in customer account
+  if (isLoggedIn) {
+    return (
+      <main className="account-page">
+        <div className="account-card">
+          <span className="eyebrow">VARAHAA BOUTIQUE & FANCY</span>
+
+          <h1>Welcome, {user.fullName || "Customer"}!</h1>
+
+          <p>You are successfully logged in.</p>
+
+          <div className="account-user-details">
+            <div>
+              <strong>Full Name</strong>
+              <p>{user.fullName || "Not available"}</p>
+            </div>
+
+            <div>
+              <strong>Email Address</strong>
+              <p>{user.email || "Not available"}</p>
+            </div>
+
+            <div>
+              <strong>Account Type</strong>
+              <p>{user.role || "CUSTOMER"}</p>
+            </div>
+          </div>
+
+          {error && (
+            <p className="checkout-error">{error}</p>
+          )}
+
+          <Link
+            to="/account/orders"
+            className="btn btn-dark"
+          >
+            VIEW MY ORDERS
+            <ArrowRight size={16} />
+          </Link>
+
+          <button
+            type="button"
+            className="btn btn-dark"
+            onClick={handleLogout}
+            disabled={loading}
+          >
+            {loading ? "PLEASE WAIT..." : "LOG OUT"}
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  // Login and registration page
+  return (
+    <main className="account-page">
+      <div className="account-card">
+        <span className="eyebrow">
+          WELCOME TO VARAHAA BOUTIQUE & FANCY
+        </span>
+
+        <h1>
+          {mode === "login"
+            ? "Sign in"
+            : "Create an account"}
+        </h1>
+
+        <p>Access your orders, saved pieces and more.</p>
+
+        <form onSubmit={handleSubmit}>
+          {mode === "register" && (
+            <>
+              <label>
+                FULL NAME
+                <input
+                  required
+                  value={form.fullName}
+                  onChange={(e) =>
+                    update("fullName", e.target.value)
+                  }
+                  placeholder="Your name"
+                />
+              </label>
+
+              <label>
+                PHONE NUMBER
+                <input
+                  required
+                  type="tel"
+                  maxLength={10}
+                  value={form.phone}
+                  onChange={(e) =>
+                    update(
+                      "phone",
+                      e.target.value.replace(/\D/g, "")
+                    )
+                  }
+                  placeholder="10-digit mobile number"
+                />
+              </label>
+            </>
+          )}
+
+          <label>
+            EMAIL ADDRESS
+            <input
+              required
+              type="email"
+              value={form.email}
+              onChange={(e) =>
+                update("email", e.target.value)
+              }
+              placeholder="you@example.com"
+            />
+          </label>
+
+          <label>
+            PASSWORD
+            <input
+              required
+              type="password"
+              minLength={6}
+              value={form.password}
+              onChange={(e) =>
+                update("password", e.target.value)
+              }
+              placeholder="Enter your password"
+            />
+          </label>
+
+          {error && (
+            <p className="checkout-error">{error}</p>
+          )}
+
+          {success && (
+            <p className="auth-success">{success}</p>
+          )}
+
+          <button
+            className="btn btn-dark"
+            type="submit"
+            disabled={loading}
+          >
+            {loading
+              ? "PLEASE WAIT..."
+              : mode === "login"
+                ? "SIGN IN"
+                : "CREATE ACCOUNT"}
+
+            <ArrowRight size={16} />
+          </button>
+        </form>
+
+        <p className="switch-auth">
+          {mode === "login"
+            ? "New to Varahaa Boutique & Fancy?"
+            : "Already have an account?"}
+
+          {" "}
+
+          <button
+            type="button"
+            onClick={() => {
+              setMode(
+                mode === "login" ? "register" : "login"
+              );
+              setError("");
+              setSuccess("");
+            }}
+          >
+            {mode === "login"
+              ? "Create an account"
+              : "Sign in"}
+          </button>
+        </p>
+
+        <Link
+          className="account-orders-link"
+          to="/account/orders"
+        >
+          View order history
+        </Link>
+      </div>
+    </main>
+  );
 }
+
 
 function CheckoutPage({ cart, onPlaceOrder }) {
   const navigate = useNavigate();
